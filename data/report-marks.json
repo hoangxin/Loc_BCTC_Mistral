@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-18T06:25:34.870Z",
+  "updatedAt": "2026-11-26T07:08:53.840Z",
   "codes": {
     "HPI": {
       "value": true,
@@ -3583,6 +3583,10 @@
     "/home/runner/work/Loc_BCTC_Mistral/Loc_BCTC_Mistral/data/reports/2026-Q3/POS_Baocaotaichinh_Q3_2026.zip__extracted/1_pos_2026_10_26_62036f0_vi_bao_cao_tai_chinh_q3_2026.pdf": {
       "value": "note",
       "at": 1794906520091
+    },
+    "/home/runner/work/Loc_BCTC_Mistral/Loc_BCTC_Mistral/data/reports/2026-Q3/MSR_Baocaotaichinh_Q3_2026_Hopnhat.zip__extracted/1_msr_2026_10_23_7d3d5ca_vi_en_baocaotaichinh_q3_2026_hn.pdf": {
+      "value": "done",
+      "at": 1794983844411
     }
   },
   "notes": {
@@ -21779,6 +21783,42 @@
     "/home/runner/work/Loc_BCTC_Mistral/Loc_BCTC_Mistral/data/reports/2026-Q3/POS_Baocaotaichinh_Q3_2026.zip__extracted/1_pos_2026_10_26_62036f0_vi_bao_cao_tai_chinh_q3_2026.pdf::Phải trả người bán": {
       "value": "light",
       "at": 1794905824842
+    },
+    "/home/runner/work/Loc_BCTC_Mistral/Loc_BCTC_Mistral/data/reports/2026-Q3/MSR_Baocaotaichinh_Q3_2026_Hopnhat.zip__extracted/1_msr_2026_10_23_7d3d5ca_vi_en_baocaotaichinh_q3_2026_hn.pdf::Tồn kho": {
+      "value": "light",
+      "at": 1794983481134
+    },
+    "/home/runner/work/Loc_BCTC_Mistral/Loc_BCTC_Mistral/data/reports/2026-Q3/MSR_Baocaotaichinh_Q3_2026_Hopnhat.zip__extracted/1_msr_2026_10_23_7d3d5ca_vi_en_baocaotaichinh_q3_2026_hn.pdf::Trả trước người bán": {
+      "value": "off",
+      "at": 1794983486571
+    },
+    "/home/runner/work/Loc_BCTC_Mistral/Loc_BCTC_Mistral/data/reports/2026-Q3/MSR_Baocaotaichinh_Q3_2026_Hopnhat.zip__extracted/1_msr_2026_10_23_7d3d5ca_vi_en_baocaotaichinh_q3_2026_hn.pdf::Phải thu khách hàng": {
+      "value": "light",
+      "at": 1794983492129
+    },
+    "/home/runner/work/Loc_BCTC_Mistral/Loc_BCTC_Mistral/data/reports/2026-Q3/MSR_Baocaotaichinh_Q3_2026_Hopnhat.zip__extracted/1_msr_2026_10_23_7d3d5ca_vi_en_baocaotaichinh_q3_2026_hn.pdf::Tiền": {
+      "value": "light",
+      "at": 1794983499717
+    },
+    "/home/runner/work/Loc_BCTC_Mistral/Loc_BCTC_Mistral/data/reports/2026-Q3/MSR_Baocaotaichinh_Q3_2026_Hopnhat.zip__extracted/1_msr_2026_10_23_7d3d5ca_vi_en_baocaotaichinh_q3_2026_hn.pdf::Phải trả người bán": {
+      "value": "light",
+      "at": 1794983506851
+    },
+    "/home/runner/work/Loc_BCTC_Mistral/Loc_BCTC_Mistral/data/reports/2026-Q3/MSR_Baocaotaichinh_Q3_2026_Hopnhat.zip__extracted/1_msr_2026_10_23_7d3d5ca_vi_en_baocaotaichinh_q3_2026_hn.pdf::TS Dở dang": {
+      "value": "off",
+      "at": 1794983518323
+    },
+    "/home/runner/work/Loc_BCTC_Mistral/Loc_BCTC_Mistral/data/reports/2026-Q3/MSR_Baocaotaichinh_Q3_2026_Hopnhat.zip__extracted/1_msr_2026_10_23_7d3d5ca_vi_en_baocaotaichinh_q3_2026_hn.pdf::Người mua trả trước": {
+      "value": "off",
+      "at": 1794983523607
+    },
+    "/home/runner/work/Loc_BCTC_Mistral/Loc_BCTC_Mistral/data/reports/2026-Q3/MSR_Baocaotaichinh_Q3_2026_Hopnhat.zip__extracted/1_msr_2026_10_23_7d3d5ca_vi_en_baocaotaichinh_q3_2026_hn.pdf::Chi phí phải trả": {
+      "value": "light",
+      "at": 1794983607674
+    },
+    "/home/runner/work/Loc_BCTC_Mistral/Loc_BCTC_Mistral/data/reports/2026-Q3/MSR_Baocaotaichinh_Q3_2026_Hopnhat.zip__extracted/1_msr_2026_10_23_7d3d5ca_vi_en_baocaotaichinh_q3_2026_hn.pdf::Dự phòng phải trả": {
+      "value": "light",
+      "at": 1794983613967
     }
   }
 }
