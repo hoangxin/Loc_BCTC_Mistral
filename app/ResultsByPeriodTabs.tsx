@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import type { DownloadedReport } from '@/lib/status';
+import type { ReportRow } from '@/lib/status';
 import { comparePeriodDesc, periodSlugDisplayLabel } from '@/lib/period-label';
 import PeriodResultsPanel from './PeriodResultsPanel';
 
@@ -10,7 +10,7 @@ interface PeriodGroup {
   periodYear: number;
   periodSlug: string;
   label: string;
-  reports: DownloadedReport[];
+  reports: ReportRow[];
 }
 
 // Tach tab "Ket qua" lam N tab con, MOI KY BAO CAO 1 tab rieng (vd "Ket qua
@@ -22,7 +22,7 @@ export default function ResultsByPeriodTabs({
   reports,
   currentGeneratedAt,
 }: {
-  reports: DownloadedReport[];
+  reports: ReportRow[];
   currentGeneratedAt: string;
 }) {
   const groups = useMemo<PeriodGroup[]>(() => {

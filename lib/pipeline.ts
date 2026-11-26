@@ -27,7 +27,7 @@ const DATA_DIR = join(process.cwd(), 'data');
 // excludedReports khi doc du lieu ghi boi ban cu (SUA 2026-07-20/07-21), va
 // ghi qua file tam roi rename cho atomic (SUA 2026-07-20, sau su co Mistral
 // nghen hang doi lam batch chay ~30 phut ma ket qua chi ghi 1 lan o cuoi).
-export { readStatus } from './status-store';
+export { readStatus, readStatusMeta } from './status-store';
 import { readStatus, writeStatus } from './status-store';
 
 // Dung cho lib/custom-source.ts - them 1 bao cao tim duoc qua "nguon rieng"

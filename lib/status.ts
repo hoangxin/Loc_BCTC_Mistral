@@ -95,6 +95,20 @@ export interface DownloadedReport {
   warnings: string[];
 }
 
+// Ban RUT GON cua DownloadedReport, bo dung 1 truong `statements` - dung cho
+// MOI thu chay o phia client (app/ResultsByPeriodTabs.tsx va cay ben duoi no).
+//
+// Ly do (2026-11-26, su co Vercel tam dung tai khoan vi vuot 10GB Fast Origin
+// Transfer): props truyen cho 1 client component bi serialize NGUYEN VAN vao
+// response cua server (RSC flight payload), nen moi truong thua trong
+// DownloadedReport deu bi gui lai xuong trinh duyet o MOI lan tai trang.
+// `statements` nang ~12KB/bao cao (3 bang BCTC da OCR) trong khi ca cum ~15KB,
+// va KHONG co cho nao o client doc toi no - thu duy nhat dung la "Xuat Excel"
+// (app/api/report-file), chay o SERVER va tu doc lai qua readStatus(). Voi
+// 2.026 bao cao (do 2026-11-26), bo truong nay cat payload moi lan tai trang
+// tu 29,25MB xuong 7,64MB ma khong doi gi tren giao dien.
+export type ReportRow = Omit<DownloadedReport, 'statements'>;
+
 export interface FetchStatus {
   running: boolean;
   generatedAt: string;
@@ -123,3 +137,26 @@ export interface FetchStatus {
   lastCustomSourceCheck: { requestId: string; url: string; found: boolean; message: string } | null;
   error?: string;
 }
+
+// Phan NHE cua FetchStatus: cac truong vo huong + lastCustomSourceCheck, bo
+// het cac MANG (reports / failed / interruptedReports / excludedReports).
+//
+// Ly do (2026-11-26, cung su co Fast Origin Transfer o tren): 3 cho polling
+// (app/FetchControls.tsx, app/CustomSourceForm.tsx, app/ClearResultsButton.tsx)
+// goi GET /api/fetch-status MOI 5 GIAY trong toi da 15 phut, nhung chi doc
+// dung `running`, `generatedAt` va `lastCustomSourceCheck`. Truoc day route do
+// tra ve nguyen readStatus() ~34MB, tuc 1 lan bam "Tai BCTC" co the ngon vai
+// GB Fast Origin Transfer - mot minh no da du lam chay het han muc thang.
+// Kieu nay ep route chi tra dung phan can thiet (~300 byte/lan poll).
+export type FetchStatusMeta = Pick<
+  FetchStatus,
+  | 'running'
+  | 'generatedAt'
+  | 'periodLabel'
+  | 'year'
+  | 'totalFound'
+  | 'totalMatched'
+  | 'downloaded'
+  | 'lastCustomSourceCheck'
+  | 'error'
+>;

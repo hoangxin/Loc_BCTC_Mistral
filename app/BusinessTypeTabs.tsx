@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import type { DownloadedReport } from '@/lib/status';
+import type { ReportRow } from '@/lib/status';
 import { BUSINESS_TYPE_LABELS, BUSINESS_TYPE_ORDER, type BusinessType } from '@/lib/business-type';
 import ReportsSummaryTable from './ReportsSummaryTable';
 
@@ -17,7 +17,7 @@ export default function BusinessTypeTabs({
   selectedFilePaths,
   currentGeneratedAt,
 }: {
-  reports: DownloadedReport[];
+  reports: ReportRow[];
   selected?: Set<string>;
   onToggle?: (filePath: string) => void;
   onToggleAll?: (filePaths: string[]) => void;
@@ -30,7 +30,7 @@ export default function BusinessTypeTabs({
   currentGeneratedAt?: string;
 }) {
   const grouped = useMemo(() => {
-    const map = new Map<BusinessType, DownloadedReport[]>(BUSINESS_TYPE_ORDER.map((type) => [type, []]));
+    const map = new Map<BusinessType, ReportRow[]>(BUSINESS_TYPE_ORDER.map((type) => [type, []]));
     for (const report of reports) {
       // Fallback 'other' cho du lieu cu tu truoc khi co truong nay (data/latest-fetch.json
       // da commit san khong co businessType) - tranh crash vi map.get(undefined).

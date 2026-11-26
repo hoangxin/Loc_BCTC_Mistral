@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { DownloadedReport } from '@/lib/status';
+import type { ReportRow } from '@/lib/status';
 import BusinessTypeTabs from './BusinessTypeTabs';
 
 // Noi dung 1 tab "Ket qua {ky}" (xem ResultsByPeriodTabs) - giu state chon
@@ -14,7 +14,7 @@ export default function PeriodResultsPanel({
   reports,
   currentGeneratedAt,
 }: {
-  reports: DownloadedReport[];
+  reports: ReportRow[];
   currentGeneratedAt: string;
 }) {
   const [selected, setSelected] = useState<Set<string>>(new Set());

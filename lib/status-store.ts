@@ -22,7 +22,7 @@
 // (app/page.tsx, lib/pipeline.ts, cac script) khong phai sua gi.
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync, statSync } from 'fs';
 import { join } from 'path';
-import type { FetchStatus, DownloadedReport } from './status';
+import type { FetchStatus, FetchStatusMeta, DownloadedReport } from './status';
 
 const DATA_DIR = join(process.cwd(), 'data');
 export const STATUS_DIR = join(DATA_DIR, 'fetch-status');
@@ -104,6 +104,46 @@ export function readStatus(): FetchStatus {
   // Backfill field them SAU nay (interruptedReports/excludedReports) khi doc
   // du lieu ghi tu ban cu - giu nguyen hanh vi cua readStatus cu.
   return { ...EMPTY_STATUS, ...index, reports } as FetchStatus;
+}
+
+// Chi doc PHAN NHE cua trang thai (index.json, ~34KB) va tra ve dung cac
+// truong vo huong - KHONG dung/parse cac manh bao cao (~34MB tong).
+//
+// Dung cho GET /api/fetch-status, cho duoc goi moi 5 giay trong khi doi mot
+// lan chay - xem FetchStatusMeta (lib/status.ts) ve ly do day tung la cho ngon
+// Fast Origin Transfer nhat ca tai khoan Vercel. Doc index.json van re ca khi
+// chi can 3 truong: no khong chua `reports`, phan nang nam o cac manh rieng.
+export function readStatusMeta(): FetchStatusMeta {
+  if (!existsSync(INDEX_PATH)) {
+    // Giong readStatus: ban cu/checkout cu chua chuyen doi van chay duoc. File
+    // cu gop CA reports nen nang that, nhung duong nay chi con ton tai o may
+    // local chua chay split-status-by-period (data/latest-fetch.json khong
+    // duoc commit, xem .gitignore) - tren Vercel luon di nhanh index.json.
+    if (existsSync(LEGACY_PATH)) {
+      return pickMeta(JSON.parse(readFileSync(LEGACY_PATH, 'utf-8')) as Partial<FetchStatus>);
+    }
+    return pickMeta({});
+  }
+  return pickMeta(JSON.parse(readFileSync(INDEX_PATH, 'utf-8')) as Partial<FetchStatus>);
+}
+
+// Giu dung gia tri mac dinh cua EMPTY_STATUS cho truong thieu (du lieu ghi tu
+// ban cu), giong cach readStatus() backfill bang `{ ...EMPTY_STATUS, ...index }`.
+function pickMeta(source: Partial<FetchStatus>): FetchStatusMeta {
+  const meta: FetchStatusMeta = {
+    running: source.running ?? EMPTY_STATUS.running,
+    generatedAt: source.generatedAt ?? EMPTY_STATUS.generatedAt,
+    periodLabel: source.periodLabel ?? EMPTY_STATUS.periodLabel,
+    year: source.year ?? EMPTY_STATUS.year,
+    totalFound: source.totalFound ?? EMPTY_STATUS.totalFound,
+    totalMatched: source.totalMatched ?? EMPTY_STATUS.totalMatched,
+    downloaded: source.downloaded ?? EMPTY_STATUS.downloaded,
+    lastCustomSourceCheck: source.lastCustomSourceCheck ?? EMPTY_STATUS.lastCustomSourceCheck,
+  };
+  // `error` la truong tuy chon - chi dinh kem khi that su co, de JSON tra ve
+  // giong het nhu khi con tra nguyen readStatus().
+  if (source.error !== undefined) meta.error = source.error;
+  return meta;
 }
 
 export function writeStatus(status: FetchStatus) {

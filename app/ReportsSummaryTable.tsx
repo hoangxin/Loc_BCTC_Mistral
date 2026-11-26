@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import type { DownloadedReport } from '@/lib/status';
+import type { ReportRow } from '@/lib/status';
 import { buildOriginalFileUrl } from '@/lib/original-file-url';
 import {
   comparePercentSortValues,
@@ -26,7 +26,7 @@ function highlightKey(filePath: string, label: string): string {
   return `${filePath}::${label}`;
 }
 
-function collectLabels(reports: DownloadedReport[]): string[] {
+function collectLabels(reports: ReportRow[]): string[] {
   const labels: string[] = [];
   const seen = new Set<string>();
   for (const report of reports) {
@@ -62,14 +62,14 @@ function excelFileHref(filePath: string): string {
 // xem lib/pipeline.ts).
 type SortState = { label: string; direction: 'desc' | 'asc' } | null;
 
-function getPercentValue(report: DownloadedReport, label: string): number | null {
+function getPercentValue(report: ReportRow, label: string): number | null {
   const item = (report.analysis ?? []).find((i) => i.label === label);
   // percentSortValue: o "Mới" (ky truoc = 0) duoc coi la +/-vo cuc thay vi
   // "khong co gia tri" - xem lib/percent-cell.ts.
   return percentSortValue(item);
 }
 
-function sortReports(reports: DownloadedReport[], sortState: SortState): DownloadedReport[] {
+function sortReports(reports: ReportRow[], sortState: SortState): ReportRow[] {
   if (!sortState) {
     return [...reports].sort((a, b) => new Date(b.lastUpdate).getTime() - new Date(a.lastUpdate).getTime());
   }
@@ -505,7 +505,7 @@ export default function ReportsSummaryTable({
   currentGeneratedAt,
   tabsSlot,
 }: {
-  reports: DownloadedReport[];
+  reports: ReportRow[];
   selected?: Set<string>;
   onToggle?: (filePath: string) => void;
   onToggleAll?: (filePaths: string[]) => void;
