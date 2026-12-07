@@ -77,6 +77,62 @@ sửa UA ngày 2026-07-31 chỉ áp vào `lib/vietstock-reports.ts`, bỏ quên
 cứ thứ gì liên quan tới cách gọi mạng, sửa ở `lib/http.ts` chứ không sửa tại
 chỗ, và `grep` lại toàn repo xem còn chỗ nào tự đặt header/retry riêng không.
 
+## Thông tư 99/2025 + 43/2026: LUÔN nhận CẢ 2 tên, không phân nhánh theo thông tư
+
+Từ năm tài chính bắt đầu từ/sau 01/01/2026:
+- **TT 99/2025/TT-BTC** (ban hành 27/10/2025) thay TT 200/2014 cho BCTC RIÊNG
+  (mẫu B01-DN, B02-DN, B03-DN, B09-DN; giữa niên độ: B01a/B02a/B03a đầy đủ,
+  B01b/B02b/B03b tóm lược). Không áp dụng cho ngân hàng/CTCK/bảo hiểm.
+- **TT 43/2026/TT-BTC** (ban hành 20/04/2026) sửa TT 202/2014 cho BCTC HỢP NHẤT
+  (mẫu B01-DN/HN, B02-DN/HN, B03-DN/HN).
+
+Bảng đổi tên (khoản 3-10 Điều 2 TT43 + mẫu Phụ lục IV TT99):
+
+| TT 200/2014 | TT 99/2025 + TT 43/2026 |
+|---|---|
+| Bảng cân đối kế toán | Báo cáo tình hình tài chính |
+| Chi phí trả trước ngắn/dài hạn (151/261) | Chi phí chờ phân bổ ngắn/dài hạn (161/271) |
+| Doanh thu chưa thực hiện ngắn/dài hạn (318/336) | Doanh thu chờ phân bổ ngắn/dài hạn (319/337) — **riêng BCTC HỢP NHẤT vẫn giữ tên cũ** (khoản 11 Điều 2 TT43) |
+| Thặng dư vốn cổ phần (412) | Thặng dư vốn (412) |
+| Cổ phiếu quỹ (415) | Cổ phiếu mua lại của chính mình (415) |
+| Dự phòng đầu tư tài chính dài hạn (254) | Dự phòng tổn thất đầu tư vào đơn vị khác dài hạn (264) |
+| Chi phí lãi vay (KQKD 24) | Chi phí đi vay (24) |
+| Tiền chi trả lãi vay (LCTT 04); Tiền lãi vay đã trả (14) | Chi phí đi vay đã trả (04/14) |
+| Tiền chi nộp thuế TNDN (LCTT 05) | Thuế thu nhập doanh nghiệp đã nộp (05) |
+| Tăng, giảm chi phí trả trước (LCTT 12) | Tăng, giảm chi phí chờ phân bổ (12) |
+| Phải thu/Phải trả theo tiến độ **kế hoạch** hợp đồng xây dựng | ... theo tiến độ hợp đồng xây dựng |
+
+Thêm mới: **Tài sản sinh học ngắn hạn (150)** + **dài hạn (230)**; **Phải trả cổ
+tức, lợi nhuận (313)**; tách **Thuế và các khoản phải nộp NN** thành ngắn hạn
+(314) + dài hạn (333); **Lãi/lỗ của hoạt động bán, thanh lý BĐS đầu tư (KQKD
+21)**. Bỏ: Phải thu về cho vay ngắn/dài hạn (gộp vào Đầu tư nắm giữ đến ngày đáo
+hạn), Quỹ hỗ trợ sắp xếp doanh nghiệp (419), Nguồn vốn đầu tư XDCB (422), nhóm
+Nguồn kinh phí và quỹ khác (430), và cấp trung gian "I. Vốn chủ sở hữu" (410).
+Mã số dịch chuyển hàng loạt (TỔNG CỘNG TÀI SẢN 270 -> **280**) - đây là lý do
+code KHÔNG được tra theo mã số, xem mục dưới.
+
+Công thức KQKD khác nhau giữa riêng và hợp nhất:
+- Riêng (B02-DN): `30 = 20 + 21 + 22 - (23 + 25 + 26)`
+- Hợp nhất (B02-DN/HN): `30 = 20 + 21 + (22 - 23) - (25 + 26) + 27`, trong đó
+  **mã 27 "Phần lãi hoặc lỗ trong công ty liên doanh, liên kết"** (TT202 cũ là
+  mã 24) chỉ có ở BCTC hợp nhất.
+
+**QUY TẮC BẮT BUỘC: mọi marker/finder phải nhận CẢ tên cũ LẪN tên mới cùng lúc.
+KHÔNG được phát hiện "báo cáo này theo thông tư nào" rồi phân nhánh.** Đo trên
+2.011 file `data/ocr-markdown`: 827 báo cáo có CẢ "Chi phí lãi vay" lẫn "Chi phí
+đi vay"; 686 có cả "Thặng dư vốn cổ phần" lẫn "Thặng dư vốn"; 551 có cả "Bảng
+cân đối kế toán" lẫn "Báo cáo tình hình tài chính" (Masan dùng cả 2 trong cùng
+bộ báo cáo); AGP ghi ngắn hạn tên cũ + dài hạn tên mới trong CÙNG 1 bảng; FRT
+ghi tên cũ ở KQKD nhưng tên mới ở LCTT. Trộn tên là chuyện BÌNH THƯỜNG.
+
+Ngoài ra doanh nghiệp còn viết sai/khác ban mẫu rất nhiều: dòng mã 27 có **172
+cách viết khác nhau** trên corpus. Khi cần nới marker, luôn đo an toàn trước
+bằng cách liệt kê KHÔNG GIỚI HẠN mọi nhãn chứa từ khoá đó trong corpus để chắc
+không có dòng khác nghĩa bị khớp (xem
+`scripts/_debug-tt99-safety-2026-12-07.ts`), và khoanh dòng gây lệch bằng
+`scripts/_debug-tt99-culprit-2026-12-07.ts` (so khớp mức lệch với giá trị từng
+dòng) thay vì đoán.
+
 ## Không dùng số thứ tự/mã số để phân loại dòng BCTC
 
 Luôn phân loại dòng theo TÊN chỉ tiêu + quy tắc kế toán (Thông tư), không bao

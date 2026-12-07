@@ -673,6 +673,11 @@ const KNOWN_CAP4_LABEL_CONTENT = [
   'CHUA PHAN PHOI KY NAY',
   'CHUA PHAN PHOI NAM NAY',
   'CHUA PHAN PHOI LUY KE DEN CUOI',
+  // SUA 2026-12-07: bien the BO cum "luy ke" ("LNST chưa phân phối đến cuối
+  // kỳ trước" - FMC/FPT/DGC/MSR that). Day la dong CHI TIET cap-4 cua ma
+  // 420a; thieu marker nay no bi tinh nhu 1 dong con DOC LAP cua Von chu so
+  // huu, cong TRUNG dung gia tri cua no (10 lan bao lech sai).
+  'CHUA PHAN PHOI DEN CUOI',
 ];
 
 // SUA 2026-07-17 (theo phan hoi nguoi dung, sau backtest 16 bao cao Q2/2026):
@@ -740,21 +745,55 @@ const KNOWN_EQUITY_DIRECT_CHILD_CONTENT = [
   // bien the nay khien dong nay (thanh phan LON NHAT trong nhom, MES:
   // 186 ty) bi loai hoan toan khoi tong "Von chu so huu".
   'VON DAU TU CUA CHU SO HUU',
+  // SUA 2026-12-07 (ra soat TT99/2025 - do tren corpus): mot so cong ty bo
+  // chu "CUA" ("Vốn góp chủ sở hữu") - 18 lan bi loai khoi tong Von chu so
+  // huu (vd HTM/LDW).
+  'VON GOP CHU SO HUU',
   // Sua 2026-07-15 (phan hoi nguoi dung, xac nhan qua MCH that): bao cao hop
   // nhat mau MCH ghi "Vốn cổ phần" (khong phai "Vốn góp của chủ sở hữu" chuan
   // TT200) - thieu bien the nay khien "Vốn cổ phần" (12.9 nghin ty) bi loai
   // khoi tong, bao SAI canh bao lech Von chu so huu.
   'VON CO PHAN',
-  'THANG DU VON', // khop ca "Thặng dư vốn" (PXA that) lan "Thặng dư vốn cổ phần" (ten day du TT200)
+  // 'THANG DU VON' la TEN CHUAN ma 412 theo Thong tu 99/2025 va theo khoan 4
+  // Dieu 2 Thong tu 43/2026 (doi "Thang du von co phan" -> "thang du von") -
+  // .includes() nen khop CA ten cu day du "Thặng dư vốn cổ phần" (TT200) lan
+  // ten moi "Thặng dư vốn" (PXA that). Do tren corpus: 686/2.011 bao cao dung
+  // CA 2 cach goi trong CUNG 1 file, nen BAT BUOC giu 1 marker phu duoc ca 2,
+  // KHONG duoc phan nhanh theo "bao cao nay theo thong tu nao".
+  'THANG DU VON',
+  // SUA 2026-12-07: BBS dao thu tu tu ("Thặng dư cổ phần vốn") - 4 lan bi loai.
+  'THANG DU CO PHAN VON',
   'QUYEN CHON CHUYEN DOI TRAI PHIEU',
   'VON KHAC CUA CHU SO HUU',
+  // 'CO PHIEU MUA LAI CUA CHINH MINH' la ten chuan ma 415 theo TT99/2025 +
+  // khoan 6 Dieu 2 TT43/2026 (doi tu "Co phieu quy"); giu CA ten cu vi 161
+  // bao cao van dung "Cổ phiếu quỹ" va 56 bao cao dung CA 2.
   'CO PHIEU MUA LAI CUA CHINH MINH',
+  'CO PHIEU MUA LAI CHINH MINH', // bo chu "CUA" (CNG/KDC that 2026-12-07)
   'CO PHIEU QUY',
   'CHENH LECH DANH GIA LAI TAI SAN',
   'CHENH LECH TY GIA HOI DOAI',
   'QUY DAU TU PHAT TRIEN', // khop luon bien the gop "Quỹ đầu tư phát triển và dự phòng tài chính" (BVH that, .includes())
+  // SUA 2026-12-07 (ALC that): "Quỹ đầu tư VÀ phát triển" - chen 1 tu "va"
+  // lam marker tren khong con la substring, loai dung 154,2 ty khoi tong Von
+  // chu so huu (dung bang muc lech bao cao).
+  'QUY DAU TU VA PHAT TRIEN',
   'QUY KHAC THUOC VON CHU SO HUU',
+  // Quy cua TO CHUC TIN DUNG/cong ty cho thue tai chinh trinh bay trong phan
+  // Von chu so huu (DCV that 2026-12-07).
+  'QUY DU TRU BO SUNG VON DIEU LE',
+  // Ma 419 Thong tu 200/2014 - TT99/2025 BO HAN dong nay, nhung bao cao ky cu
+  // van phai cong dung (truoc day thieu han marker).
+  'QUY HO TRO SAP XEP DOANH NGHIEP',
   'LOI NHUAN SAU THUE CHUA PHAN PHOI', // trung voi KNOWN_ALWAYS_CHILD_CONTENT - giu ca 2 noi, dung cho 2 muc dich khac nhau
+  // SUA 2026-12-07: nhieu cong ty bo cum "sau thue" ("Lợi nhuận chưa phân
+  // phối") - 22 lan bi loai khoi tong (TSA/UNI/APF/BHA/CTP that). KHONG lam
+  // trung voi dong chi tiet cap-4 ("...lũy kế đến cuối kỳ trước"/"...kỳ này")
+  // vi equityDirectChildRows loai isKnownCap4Label TRUOC khi xet marker nay.
+  'LOI NHUAN CHUA PHAN PHOI',
+  // Cong ty dang LO trinh bay ma 420 bang "Lỗ lũy kế" (MML/NVT that
+  // 2026-12-07) - khong con chua cum "chua phan phoi" nao.
+  'LO LUY KE',
   'LOI NHUAN SAU THUE DA THUC HIEN CHUA PHAN PHOI', // bien the Bao hiem (BVH that 2026-07-13: "đã thực hiện" chen giua, khong con la substring lien tuc cua marker tren)
   'QUY DU TRU BAT BUOC', // Bao hiem, TT232/2012 (BVH: "Quỹ dự trữ bắt buộc hoạt động bảo hiểm", ma 423)
   'NGUON VON DAU TU XDCB',
@@ -1971,7 +2010,34 @@ const DN_THUONG_INCOME_FORMULAS: FormulaDef[] = [
     target: ['LOI NHUAN THUAN TU HOAT DONG KINH DOANH'],
     terms: [
       req(['LOI NHUAN GOP VE BAN HANG VA CUNG CAP DICH VU', 'LOI NHUAN GOP']),
-      opt(['BAN, THANH LY BAT DONG SAN DAU TU']),
+      // Dong "Lai/lo cua hoat dong ban, thanh ly bat dong san dau tu" - ma 21
+      // THEM MOI o Mau B02-DN cua Thong tu 99/2025 (TT200 khong co dong nay;
+      // ma 21 cu la "Doanh thu hoat dong tai chinh", nay day xuong 22). Cong
+      // thuc rieng: {30 = 20 + 21 + 22 - (23 + 25 + 26)}.
+      //
+      // Do tren corpus 2.011 file (scripts/_debug-tt99-bdsdt-2026-12-07.ts):
+      // 82 cach viet khac nhau cho CUNG dong nay, 1.103 lan xuat hien. Marker
+      // cu chi khop 1.065 - bo sot nhung bien the OCR/doanh nghiep viet khac:
+      //   - thieu dau phay: "...hoat dong BAN THANH LY bat dong san dau tu"
+      //   - thieu han chu "ban": "...hoat dong THANH LY bat dong san dau tu"
+      //   - thieu han chu "thanh ly": "...hoat dong BAN bat dong san dau tu"
+      //   - viet tat: "...ban, thanh ly BDSDT" (KHP: "loi nhuan gop cua hoat
+      //     dong ban BDSDT"), "...ban, T.LY bat dong san dau tu" (PMG)
+      //   - dao thu tu: "...THANH LY, NHUONG BAN bat dong san dau tu" (VGT)
+      // Danh sach duoi khop 1.102/1.103. An toan: da liet ke KHONG GIOI HAN
+      // MOI nhan KQKD chua "BAT DONG SAN DAU TU"/"BDSDT" tren corpus - ca 82
+      // nhan deu la cung dong nay, khong co dong khac nghia nao bi khop.
+      // CO Y khong them marker tran "BAT DONG SAN DAU TU": CTX Q3 co dung 1
+      // dong KQKD nhan tran nhu vay, rat de la dong tach doanh thu theo linh
+      // vuc (khong phai lai/lo thanh ly) - bo qua 1 lan nay an toan hon.
+      opt([
+        'THANH LY BAT DONG SAN DAU TU',
+        'THANH LY BDSDT',
+        'T.LY BAT DONG SAN DAU TU',
+        'T.LY BDSDT',
+        'BAN BAT DONG SAN DAU TU',
+        'BAN BDSDT',
+      ]),
       req(['DOANH THU HOAT DONG TAI CHINH']),
       // reqNetAmbiguous (khong phai reqExpense) - xac nhan qua IDV that
       // 2026-07-14: "Chi phi tai chinh" CHUYEN DAU giua 2 ky trong CUNG 1 bao
@@ -1981,10 +2047,47 @@ const DN_THUONG_INCOME_FORMULAS: FormulaDef[] = [
       // kien (nhu ACG can) se pha "Loi nhuan thuan" cua IDV - xem comment day
       // du o dinh nghia FormulaTerm.
       reqNetAmbiguous(['CHI PHI TAI CHINH', 'CHI PHI HOAT DONG TAI CHINH']),
+      // Dong "Phan lai hoac lo trong cong ty lien doanh, lien ket" - ma 27 cua
+      // Mau B02-DN/HN (Thong tu 43/2026, cong thuc
+      // {30 = 20 + 21 + (22 - 23) - (25 + 26) + 27}; truoc day la ma 24 cua
+      // Thong tu 202/2014). CHI co o BCTC HOP NHAT (BCTC rieng theo Mau B02-DN
+      // Thong tu 99/2025 khong co dong nay, cong thuc
+      // {30 = 20 + 21 + 22 - (23 + 25 + 26)}) nen phai la `opt`.
+      //
       // VNP that 2026-07-18: thu tu dao nguoc "Cong ty LIEN KET, LIEN DOANH"
       // (khac "LIEN DOANH, LIEN KET" chuan) - substring khong khop neu giu
       // dung 1 thu tu.
-      opt(['CONG TY LIEN DOANH, LIEN KET', 'CONG TY LIEN KET, LIEN DOANH']),
+      //
+      // SUA 2026-12-07 (ra soat toan corpus theo TT99/2025 + TT43/2026): 2
+      // marker cu doi hoi DUNG cum co DAU PHAY va DU CA 2 tu "lien doanh" +
+      // "lien ket", nhung phan lon cong ty KHONG viet nhu ban mau - do tren
+      // 1.880 bao cao 'other' trong data/ocr-markdown: co 172 CACH VIET khac
+      // nhau cho dong nay (bo "lien doanh" chi con "cong ty lien ket"; bo dau
+      // phay; viet tat "cty"/"c.ty"/"LDLK"; bo chu "phan"; dung "lai (lo)"/
+      // "lai/lo"/"(lo)/lai"...). 2 marker cu chi khop mot phan nho, lam dong
+      // nay bi coi la 0 va bao SAI canh bao lech "Loi nhuan thuan tu hoat dong
+      // kinh doanh" o ~160 bao cao hop nhat (vd BTV/DBD/DL1/LCG/MCH/MSN/CKG/
+      // HTG/VLC/APF/CLL - xem scripts/_debug-tt99-culprit-2026-12-07.ts).
+      //
+      // Doi sang bo marker NGAN, bam vao phan ON DINH nhat cua ten ("<cong>ty
+      // lien ket"/"...lien doanh") thay vi ca cum. DA DO DO AN TOAN tren toan
+      // corpus truoc khi noi (scripts/_debug-tt99-safety-2026-12-07.ts): trong
+      // KQKD cua 1.880 bao cao, TAT CA 172 nhan co chua "LIEN KET"/"LIEN
+      // DOANH" deu la CHINH dong nay - KHONG co dong nao khac nghia (khong co
+      // dong "Co tuc duoc chia tu cong ty lien ket" hay tuong tu) bi khop
+      // nham. Bo marker moi phu 712/722 lan xuat hien; 10 lan con lai la cach
+      // viet "cong ty LIEN DANH" (VEC/VTC/HPX/SD9 - "lien danh" la tu cua
+      // chinh cong ty, khong phai loi OCR) nen them rieng marker do.
+      // "TY LIEN ..." (khong phai "CONG TY LIEN ...") de khop luon "cty"/
+      // "c.ty" ma khong can liet ke tung viet tat.
+      opt([
+        'TY LIEN DOANH',
+        'TY LIEN KET',
+        'TY LIEN DANH',
+        'TRONG LIEN DOANH',
+        'TRONG LIEN KET',
+        'LDLK',
+      ]),
       // BTH that 2026-07-18: "Chi phi ban hang" AM (19.235.801.634)) that su
       // la khoan hoan nhap/giam chi phi (kiem chung tay: tong Luy ke KHOP
       // TUYET DOI khi TRU (- am = CONG), khac han quy uoc hien thi co dinh

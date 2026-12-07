@@ -944,6 +944,23 @@ const CASH_FLOW_CONTENT_MARKERS: ContentMarker[] = [
   'KHAU HAO TAI SAN CO DINH',
   'TIEN CHI TRA LAI VAY',
   'TIEN CHI NOP THUE THU NHAP DOANH NGHIEP',
+  // SUA 2026-12-07 (ra soat TT99/2025 + TT43/2026): 2 marker ngay tren la ten
+  // theo Thong tu 200/2014. Mau B03-DN (TT99/2025) va B03-DN/HN (TT43/2026)
+  // DOI TEN chinh 2 dong nay:
+  //   ma 04: "Tien chi tra lai vay"        -> "Chi phi di vay da tra"
+  //   ma 05: "Tien chi nop thue TNDN"      -> "Thue thu nhap doanh nghiep da nop"
+  // (xem them khoan 8 Dieu 2 TT43/2026: doi "Chi phi lai vay"/"Tien lai vay"
+  // thanh "Chi phi di vay" - ap dung cho ca ma 06/14 cua phuong phap gian
+  // tiep). Do tren data/ocr-markdown (2.011 file): ten MOI "chi phi di vay da
+  // tra" xuat hien o 1.112 bao cao, ten CU chi con 57 - tuc marker cu gan nhu
+  // het tac dung lam diem nhan dien bang LCTT. Giu CA 2 (116 bao cao van dung
+  // ten cu, va bao cao ky truoc 2026 van phai doc duoc).
+  'CHI PHI DI VAY DA TRA',
+  'THUE THU NHAP DOANH NGHIEP DA NOP',
+  // Ma 12 phuong phap gian tiep: "Tang, giam chi phi tra truoc" (TT200) ->
+  // "Tang, giam chi phi cho phan bo" (TT99, khoan 5 Dieu 2 TT43) - 1 dong CHI
+  // co trong LCTT, khong trung BCDKT/KQKD nen an toan lam marker rieng.
+  'TANG, GIAM CHI PHI CHO PHAN BO',
 ];
 
 // SUA 2026-07-14 (theo yeu cau nguoi dung, sau khi gap that PTI - xem lich su
@@ -1450,6 +1467,21 @@ const ANCHOR_MARKERS_BY_KEY: Partial<Record<keyof FinancialStatements, ContentMa
     ['LUU CHUYEN TIEN THUAN TRONG KY'],
     ['TIEN CHI TRA', 'LAI VAY'],
     ['TIEN CHI NOP THUE', 'THU NHAP DOANH NGHIEP'],
+    // 2 neo tren la ten TT200. Thong tu 99/2025 doi ten CHINH 2 dong nay trong
+    // Mau B03-DN: ma 04 "Tien chi tra lai vay" -> "Chi phi di vay da tra" (ma
+    // 14 cua LCTT gian tiep: "Tien lai vay da tra" -> cung ten do), va ma 05
+    // "Tien chi nop thue TNDN" -> "Thue thu nhap doanh nghiep da nop". Giu CA
+    // 2 bo ten vi doanh nghiep tron lan (FRT ghi ten cu o KQKD nhung ten moi o
+    // LCTT trong cung 1 bo bao cao).
+    //
+    // Neo co trong so ANCHOR_WEIGHT=100 nen 1 neo sai la ca bang thuyet minh
+    // bi phan loai thanh LCTT. Da do an toan trang
+    // (scripts/_debug-tt99-lctt-anchor-2026-12-07.ts, quet THO tung khoi bang
+    // markdown tren 2.011 file): "CHI PHI DI VAY DA TRA" xuat hien 1.107 lan,
+    // "THUE THU NHAP DOANH NGHIEP DA NOP" 1.676 lan, va CA HAI deu xuat hien
+    // 0 lan ngoai bang co "LUU CHUYEN TIEN" - khong co bang nao khac bi keo.
+    ['CHI PHI DI VAY DA TRA'],
+    ['THUE THU NHAP DOANH NGHIEP DA NOP'],
     ['TIEN THU', 'BAN HANG', 'CUNG CAP DICH VU'], // LCTT truc tiep (KHAC "doanh thu ban hang" KQKD)
     'TIEN THU TU PHAT HANH CO PHIEU', // CUM LIEN (token phan tan o BCDKT NH)
     // KHONG dung "khau hao TSCD" (1 so KQKD chi tiet co "chi phi khau hao") va
@@ -1543,6 +1575,14 @@ function isEquityChangesStatementTable(table: ParsedTable): boolean {
 //    ky truoc" lam ten cot/dong).
 const COVER_PAGE_SECTION_NAME_MARKERS = [
   'BAO CAO TINH HINH TAI CHINH',
+  // SUA 2026-12-07: TT99/2025 (va khoan 3 Dieu 2 TT43/2026) doi ten bao cao
+  // "Bang can doi ke toan" -> "Bao cao tinh hinh tai chinh", NHUNG do tren
+  // 2.011 file markdown that: 116 bao cao van dung DUY NHAT ten cu va 551 bao
+  // cao dung CA 2 ten trong cung 1 file (vd Masan ghi ca "Bang can doi ke
+  // toan rieng" lan "Bao cao tinh hinh tai chinh rieng"). Thieu ten cu o day,
+  // bang "Muc luc" cua nhung bao cao do chi dem duoc 1 ten muc (<2) nen KHONG
+  // bi nhan la trang bia, de roi bi gan NHAM vao 1 trong 3 bang chinh.
+  'BANG CAN DOI KE TOAN',
   'BAO CAO KET QUA HOAT DONG',
   'BAO CAO LUU CHUYEN TIEN TE',
   'THUYET MINH BAO CAO TAI CHINH',
