@@ -678,6 +678,28 @@ const KNOWN_CAP4_LABEL_CONTENT = [
   // 420a; thieu marker nay no bi tinh nhu 1 dong con DOC LAP cua Von chu so
   // huu, cong TRUNG dung gia tri cua no (10 lan bao lech sai).
   'CHUA PHAN PHOI DEN CUOI',
+  // SUA 2026-12-07 (phat hien khi reparse toan corpus sau khi them
+  // 'LOI NHUAN CHUA PHAN PHOI' vao KNOWN_EQUITY_DIRECT_CHILD_CONTENT): 2 cach
+  // viet cap-4 nua chua co trong danh sach. Truoc day chung VO HAI vi marker
+  // cap con truc tiep doi co chu "SAU THUE", nen dong cap-4 (khong co "sau
+  // thue") khong bao gio khop; tu khi nhan ca nhan tran "Loi nhuan chua phan
+  // phoi" thi danh sach nay THANH BAT BUOC phai du.
+  //   - "...chua phan phoi NAM TRUOC": ban doi ung cua 'CHUA PHAN PHOI NAM NAY'
+  //     da co (bao cao NAM dung "nam", bao cao Quy dung "ky") - HUG Q2+Q3 that,
+  //     cong trung dung 52.258.553.905 = gia tri dong 420a.
+  //   - "...chua phan phoi LUY KE CUOI NAM TRUOC": bien the BO chu "den" cua
+  //     'CHUA PHAN PHOI LUY KE DEN CUOI' (AMP Q2 that).
+  // Do tren 2.011 file: 21 cach viet nhan chua "LOI NHUAN CHUA PHAN PHOI",
+  // trong do 24 lan la dong CHA (deu KHONG co tu chi ky) va 50 lan la cap-4
+  // (deu CO tu chi ky) - xem scripts/_debug-tt99-liendanh-2026-12-07.ts. Sau
+  // khi them 2 marker nay chi con 1 lan khong khop: RTB Q3 bi OCR danh may
+  // "lũy kế" -> "ủy kế". CO Y KHONG xu ly truong hop do (khong noi thanh
+  // token-AND bo yeu cau chinh ta "luy ke") - day la quyet dinh cua nguoi dung
+  // 2026-07-17 voi ca TRC "lấy kế", xem comment ngay duoi isKnownCap4Label:
+  // loi OCR ngau nhien thi de lai canh bao cho nguoi xem tay, khong noi dieu
+  // kien khop.
+  'CHUA PHAN PHOI NAM TRUOC',
+  'CHUA PHAN PHOI LUY KE CUOI NAM TRUOC',
 ];
 
 // SUA 2026-07-17 (theo phan hoi nguoi dung, sau backtest 16 bao cao Q2/2026):
