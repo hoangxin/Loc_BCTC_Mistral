@@ -15,7 +15,8 @@
 //
 // Dinh dang phieu:
 // { "job_id": "HPG-20261209-1530", "ma": "HPG", "ocr_mode": "batch" | "sync", "quoted_pages": 316,
-//   "items": [ { "url": "https://...pdf", "loai": "BCTN", "nhan": "2025", "referer": "https://..." } ] }
+//   "items": [ { "url": "https://...pdf", "loai": "BCTN", "nhan": "2025", "referer": "https://...",
+//                "zip_member": "ten-file-trong-zip.pdf", "zip_index": 3 (chi khi url la file .zip) } ] }
 // Ket qua: ocr-online/status/<job_id>.json (trang thai tung muc) + ocr-online/results/<sha256>.md.
 //
 // OCR_ONLINE_DRY_RUN=1: chay het moi buoc (tai, dem trang, cache, kiem tra so trang) nhung KHONG goi Mistral -
@@ -27,6 +28,7 @@ import { createHash } from 'crypto';
 import { join } from 'path';
 import { tmpdir } from 'os';
 import axios from 'axios';
+import AdmZip from 'adm-zip';
 import { PDFDocument } from 'pdf-lib';
 import { BROWSER_DOWNLOAD_HEADERS, withTransientRetry } from '../lib/http';
 import { callMistralOcrBatch } from '../lib/ai/mistral-ocr-batch';
@@ -42,7 +44,7 @@ const STATUS_DIR = join(ROOT, 'status');
 const CHUNK_PAGES = 25;
 const DRY_RUN = process.env.OCR_ONLINE_DRY_RUN === '1';
 
-interface JobItem { url: string; loai: string; nhan?: string; referer?: string }
+interface JobItem { url: string; loai: string; nhan?: string; referer?: string; zip_member?: string; zip_index?: number }
 interface Job { job_id: string; ma: string; ocr_mode?: string; quoted_pages: number; items: JobItem[] }
 interface ItemStatus {
   url: string; loai: string; nhan?: string; state: string; sha256?: string; pages?: number;
@@ -113,8 +115,19 @@ async function processJob(jobFile: string): Promise<void> {
     const s: ItemStatus = { url: item.url, loai: item.loai, nhan: item.nhan, state: 'CHO' };
     st.items.push(s);
     try {
-      const buf = await download(item);
-      if (buf.subarray(0, 4).toString('latin1') !== '%PDF') throw new Error('Khong phai PDF (zip/HTML/dang nhap?)');
+      let buf = await download(item);
+      if (buf.subarray(0, 2).toString('latin1') === 'PK') {
+        // File zip (Vietstock hay dong goi tai lieu DHDCD/BCTC thanh .zip): lay dung file PDF ma phieu chi dinh.
+        if (!item.zip_member) throw new Error('File zip nhung phieu khong ghi zip_member');
+        const entries = new AdmZip(buf).getEntries();
+        // Khop theo ten; neu ten lech ma hoa (zip khong gan co UTF-8) thi dung thu tu, nhung chi khi muc do la PDF.
+        const byIdx = item.zip_index !== undefined ? entries[item.zip_index] : undefined;
+        const entry = entries.find((e) => e.entryName === item.zip_member)
+          ?? (byIdx && byIdx.entryName.toLowerCase().endsWith('.pdf') ? byIdx : undefined);
+        if (!entry) throw new Error(`Khong thay ${item.zip_member} trong file zip`);
+        buf = entry.getData();
+      }
+      if (buf.subarray(0, 4).toString('latin1') !== '%PDF') throw new Error('Khong phai PDF (HTML/dang nhap?)');
       s.sha256 = createHash('sha256').update(buf).digest('hex');
       s.pages = (await PDFDocument.load(buf, { ignoreEncryption: true })).getPageCount();
       s.result = join(RES_DIR, `${s.sha256}.md`);
