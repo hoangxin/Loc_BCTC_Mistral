@@ -1,0 +1,46 @@
+name: ocr-online
+
+# OCR toan van theo phieu cho skill ocr-market-data (Claude Cowork tren may chu dam may).
+# Kich hoat khi co phieu moi (ocr-online/jobs/*.json) duoc day len nhanh ocr-online, hoac bam tay.
+# Key Mistral CHI nam trong GitHub Secrets (MISTRAL_API_KEY) - khong di qua Cowork.
+# Nhanh ocr-online da tat Vercel deploy (vercel.json -> git.deploymentEnabled) nen day phieu khong deploy lai app.
+on:
+  push:
+    branches: [ocr-online]
+    paths: ['ocr-online/jobs/**']
+  workflow_dispatch:
+
+concurrency:
+  group: ocr-online
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  ocr:
+    runs-on: ubuntu-latest
+    # Cung ly do voi fetch-bctc.yml: MAX_POLL_DURATION_MS cua batch la 45 phut/lan goi.
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: 'npm'
+      - run: npm ci
+      - name: OCR theo phieu
+        env:
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          MISTRAL_OCR_MODEL: ${{ secrets.MISTRAL_OCR_MODEL }}
+        run: npx tsx scripts/ocr-online.ts
+      # Commit ket qua ke ca khi buoc OCR loi (if: always()) - phan da tra tien (results/*.part.md, status) khong mat.
+      - name: Commit ket qua
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ocr-online/results ocr-online/status
+          if git diff --cached --quiet; then echo "Khong co gi moi"; exit 0; fi
+          git commit -m "ocr-online: ket qua $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git pull --rebase origin ocr-online && git push origin HEAD:ocr-online && break; sleep 5; done

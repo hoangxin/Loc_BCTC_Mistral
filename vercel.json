@@ -2,7 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "user-marks": false
+      "user-marks": false,
+      "ocr-online": false
     }
   }
 }
