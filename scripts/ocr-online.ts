@@ -7,13 +7,14 @@
 //    callMistralOcr (sync) voi `pages` cu the - y het cach lib/export/financial-statements.ts goi, nen pacing
 //    1.100 trang/phut tinh DUNG so trang (khong de pageCount = 0 nhu full-document.ts).
 //  - Moi request tai file di qua lib/http.ts (BROWSER_DOWNLOAD_HEADERS + withTransientRetry).
-//  - Xac nhan chi phi: phieu PHAI ghi approved_pages (so trang nguoi dung da dong y). Tong so trang CAN OCR
-//    (sau khi tru cache) vuot approved_pages -> dung ca phieu, KHONG goi OCR trang nao.
+//  - Xac nhan chi phi: moi phieu ghi quoted_pages = so trang Claude da bao gia va nguoi dung vua dong y
+//    trong cuoc tro chuyen cho RIENG lan nay (khong phai tran trang co dinh). Tong so trang CAN OCR
+//    (sau khi tru cache) vuot quoted_pages -> dung ca phieu, KHONG goi OCR trang nao.
 //  - Luu output tho NGAY sau moi lan goi thanh cong (results/<sha>.part.md), cache theo sha256 noi dung file:
 //    file da co results/<sha>.md thi KHONG bao gio OCR lai.
 //
 // Dinh dang phieu:
-// { "job_id": "HPG-20261209-1530", "ma": "HPG", "ocr_mode": "batch" | "sync", "approved_pages": 300,
+// { "job_id": "HPG-20261209-1530", "ma": "HPG", "ocr_mode": "batch" | "sync", "quoted_pages": 316,
 //   "items": [ { "url": "https://...pdf", "loai": "BCTN", "nhan": "2025", "referer": "https://..." } ] }
 // Ket qua: ocr-online/status/<job_id>.json (trang thai tung muc) + ocr-online/results/<sha256>.md.
 //
@@ -42,13 +43,13 @@ const CHUNK_PAGES = 25;
 const DRY_RUN = process.env.OCR_ONLINE_DRY_RUN === '1';
 
 interface JobItem { url: string; loai: string; nhan?: string; referer?: string }
-interface Job { job_id: string; ma: string; ocr_mode?: string; approved_pages: number; items: JobItem[] }
+interface Job { job_id: string; ma: string; ocr_mode?: string; quoted_pages: number; items: JobItem[] }
 interface ItemStatus {
   url: string; loai: string; nhan?: string; state: string; sha256?: string; pages?: number;
   result?: string; cached?: boolean; error?: string;
 }
 interface JobStatus {
-  job_id: string; ma: string; state: string; ocr_mode: OcrMode; approved_pages: number;
+  job_id: string; ma: string; state: string; ocr_mode: OcrMode; quoted_pages: number;
   pages_to_ocr?: number; started_at: string; finished_at?: string; dry_run: boolean; items: ItemStatus[]; note?: string;
 }
 
@@ -86,19 +87,19 @@ async function processJob(jobFile: string): Promise<void> {
   const statusPath = join(STATUS_DIR, `${job.job_id}.json`);
   if (existsSync(statusPath)) {
     const old = JSON.parse(await readFile(statusPath, 'utf8')) as JobStatus;
-    if (['XONG', 'VUOT_SO_TRANG_DA_DUYET', 'PHIEU_SAI'].includes(old.state)) {
+    if (['XONG', 'VUOT_SO_TRANG_DA_BAO_GIA', 'PHIEU_SAI'].includes(old.state)) {
       console.log(`Bo qua phieu ${job.job_id}: da xu ly (${old.state}).`);
       return;
     }
   }
   const mode = parseOcrMode(job.ocr_mode);
   const st: JobStatus = {
-    job_id: job.job_id, ma: job.ma, state: 'DANG_CHAY', ocr_mode: mode, approved_pages: job.approved_pages,
+    job_id: job.job_id, ma: job.ma, state: 'DANG_CHAY', ocr_mode: mode, quoted_pages: job.quoted_pages,
     started_at: new Date().toISOString(), dry_run: DRY_RUN, items: [],
   };
-  if (!job.job_id || !Array.isArray(job.items) || !(job.approved_pages > 0)) {
+  if (!job.job_id || !Array.isArray(job.items) || !(job.quoted_pages > 0)) {
     st.state = 'PHIEU_SAI';
-    st.note = 'Phieu thieu job_id, items hoac approved_pages > 0.';
+    st.note = 'Phieu thieu job_id, items hoac quoted_pages > 0.';
     await saveStatus(st);
     return;
   }
@@ -139,9 +140,9 @@ async function processJob(jobFile: string): Promise<void> {
     return true;
   });
   st.pages_to_ocr = todo.reduce((n, { idx }) => n + (st.items[idx].pages ?? 0), 0);
-  if (st.pages_to_ocr > job.approved_pages) {
-    st.state = 'VUOT_SO_TRANG_DA_DUYET';
-    st.note = `Can OCR ${st.pages_to_ocr} trang, vuot ${job.approved_pages} trang da duyet. Khong goi OCR trang nao.`;
+  if (st.pages_to_ocr > job.quoted_pages) {
+    st.state = 'VUOT_SO_TRANG_DA_BAO_GIA';
+    st.note = `Can OCR ${st.pages_to_ocr} trang, vuot ${job.quoted_pages} trang da bao gia. Khong goi OCR trang nao.`;
     st.finished_at = new Date().toISOString();
     await saveStatus(st);
     return;
