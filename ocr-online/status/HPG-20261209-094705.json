@@ -1,0 +1,22 @@
+{
+ "job_id": "HPG-20261209-094705",
+ "ma": "HPG",
+ "state": "XONG",
+ "ocr_mode": "batch",
+ "quoted_pages": 6,
+ "started_at": "2026-12-09T09:47:35.174Z",
+ "dry_run": false,
+ "items": [
+  {
+   "url": "https://cdn.24hmoney.vn/upload/file/2026-4/2026-11-10/HPG_Cap_nhat_09112026_1.pdf",
+   "loai": "CTCK",
+   "nhan": "ACBS_10_11_2026",
+   "state": "XONG",
+   "sha256": "369a4c610e163639af39a1d578211fcbe3e592b85bacfee42edbcfbe5469fe06",
+   "pages": 6,
+   "result": "ocr-online/results/369a4c610e163639af39a1d578211fcbe3e592b85bacfee42edbcfbe5469fe06.md"
+  }
+ ],
+ "pages_to_ocr": 6,
+ "finished_at": "2026-12-09T09:48:06.875Z"
+}
