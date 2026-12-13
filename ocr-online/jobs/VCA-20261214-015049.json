@@ -1,0 +1,38 @@
+{
+ "job_id": "VCA-20261214-015049",
+ "ma": "VCA",
+ "ocr_mode": "batch",
+ "quoted_pages": 181,
+ "items": [
+  {
+   "url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/VCA_Baocaotaichinh_Q3_2026.pdf",
+   "loai": "BCTC_QUY",
+   "nhan": "Quy_3_2026",
+   "referer": "https://finance.vietstock.vn/"
+  },
+  {
+   "url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%202/VCA_Baocaotaichinh_6T_2026_Soatxet.pdf?ver=e9d5aa7d",
+   "loai": "BCTC_KT",
+   "nhan": "6T_2026",
+   "referer": "https://finance.vietstock.vn/"
+  },
+  {
+   "url": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VCA_Baocaothuongnien_2025.pdf",
+   "loai": "BCTN",
+   "nhan": "2025",
+   "referer": "https://finance.vietstock.vn/"
+  },
+  {
+   "url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI%20QUYET%20DHCD/VN/VCA_Nghiquyet_DHDCD%20thuong%20nien_2026_1.pdf",
+   "loai": "DHCD_BB",
+   "nhan": "2026",
+   "referer": "https://finance.vietstock.vn/"
+  },
+  {
+   "url": "https://static2.vietstock.vn/data/HOSE/2026/TAI%20LIEU%20DHCD/VN/VCA_TAILIEU_DHDCD%20thuong%20nien_2026.pdf",
+   "loai": "DHCD_TL",
+   "nhan": "2026",
+   "referer": "https://finance.vietstock.vn/"
+  }
+ ]
+}
