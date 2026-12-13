@@ -1,0 +1,58 @@
+{
+ "job_id": "VCA-20261214-015049",
+ "ma": "VCA",
+ "state": "XONG",
+ "ocr_mode": "batch",
+ "quoted_pages": 181,
+ "started_at": "2026-12-13T18:51:19.968Z",
+ "dry_run": false,
+ "items": [
+  {
+   "url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/VCA_Baocaotaichinh_Q3_2026.pdf",
+   "loai": "BCTC_QUY",
+   "nhan": "Quy_3_2026",
+   "state": "XONG",
+   "sha256": "deb30bb2ee7184499cb9aa1941afeed0414b6875005dd243183fc3a5552ec341",
+   "pages": 13,
+   "result": "ocr-online/results/deb30bb2ee7184499cb9aa1941afeed0414b6875005dd243183fc3a5552ec341.md"
+  },
+  {
+   "url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%202/VCA_Baocaotaichinh_6T_2026_Soatxet.pdf?ver=e9d5aa7d",
+   "loai": "BCTC_KT",
+   "nhan": "6T_2026",
+   "state": "XONG",
+   "sha256": "02de5c1afeb712921990d04b04f1a0120aede07e330a9a6b97631741e466729a",
+   "pages": 40,
+   "result": "ocr-online/results/02de5c1afeb712921990d04b04f1a0120aede07e330a9a6b97631741e466729a.md"
+  },
+  {
+   "url": "https://static2.vietstock.vn/data/HOSE/2025/BCTN/VN/VCA_Baocaothuongnien_2025.pdf",
+   "loai": "BCTN",
+   "nhan": "2025",
+   "state": "XONG",
+   "sha256": "83538c6c67925230bb7bd5ac787dc7077d8e120e69538dab494b96abcc23927b",
+   "pages": 24,
+   "result": "ocr-online/results/83538c6c67925230bb7bd5ac787dc7077d8e120e69538dab494b96abcc23927b.md"
+  },
+  {
+   "url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI%20QUYET%20DHCD/VN/VCA_Nghiquyet_DHDCD%20thuong%20nien_2026_1.pdf",
+   "loai": "DHCD_BB",
+   "nhan": "2026",
+   "state": "XONG",
+   "sha256": "33f45c682606d81b2d4cbf7beff356d94301dbd6d70738587a188d2f24b06603",
+   "pages": 20,
+   "result": "ocr-online/results/33f45c682606d81b2d4cbf7beff356d94301dbd6d70738587a188d2f24b06603.md"
+  },
+  {
+   "url": "https://static2.vietstock.vn/data/HOSE/2026/TAI%20LIEU%20DHCD/VN/VCA_TAILIEU_DHDCD%20thuong%20nien_2026.pdf",
+   "loai": "DHCD_TL",
+   "nhan": "2026",
+   "state": "XONG",
+   "sha256": "7bc1df4882869caf312f9de4659d804bb6e5bb7f7a4c82d1efd4d28c6a61d952",
+   "pages": 84,
+   "result": "ocr-online/results/7bc1df4882869caf312f9de4659d804bb6e5bb7f7a4c82d1efd4d28c6a61d952.md"
+  }
+ ],
+ "pages_to_ocr": 181,
+ "finished_at": "2026-12-13T18:55:58.522Z"
+}
