@@ -216,6 +216,62 @@ function byLabelInLiabilitySection(markers: string[], section: 'short' | 'long')
   };
 }
 
+// Dong tien (ma 110). HAG/ACG/BTS/GMX/HNG/ST8/TNH/VHC... that (2026-12-14):
+// cong ty KHONG co khoan tuong duong tien nao ghi muc 110 TRONG KHONG la
+// "Tiền" (HAG Q2/2026: "I. Tiền | 110"), nen marker
+// 'TIEN VA CAC KHOAN TUONG DUONG TIEN' khong khop dong nao va chi tieu "Tien"
+// bi THIEU HAN phan tien that (HAG: 1.243.494.285, chi con lai phan dau tu
+// ngan han) - sumFindersAtColumn BO QUA finder khong tim thay dong nen con so
+// sai van hien ra nhu binh thuong, khong co canh bao gi.
+//
+// KHONG dung byLabel(['TIEN']) duoc: `.includes()` se khop ca "Các khoản
+// tương đương tiền", "Người mua trả tiền trước"... Phai khop CHINH XAC sau
+// khi bo tien to STT.
+//
+// Giu NGUYEN tang khop cu (`.includes` ten day du) va chi THEM nhanh khop
+// chinh xac ten tran, noi bang OR: bao cao binh thuong co CA 2 dong
+// ("I. Tiền và các khoản tương đương tiền" roi "1. Tiền") thi findRowByLabel
+// tra matches[0] = dong NHOM dung nhu truoc (dong tong luon dung TRUOC dong
+// con), nen hanh vi hien tai khong doi; bao cao kieu HAG gio khop duoc dong
+// nhom thay vi khong khop gi.
+//
+// Chi ap cho OTHER_METRICS (DN thuong - toan bo 21 bao cao do duoc deu la
+// 'other'). INSURANCE_METRICS/SECURITIES_METRICS cung dung marker nay o dong
+// 531/679 nhung CHUA do tren corpus (bao hiem 19 dong, CTCK 7 dong co nhan
+// tran "Tien"), va o mau CTCK "Tiền" con la dong CON cua container "Tài sản
+// tài chính" - de nguyen, khong nhan bua.
+// Tien to co the gap: so thu tu La Ma/chu/so, dau sao in dam cua markdown
+// ("*I. Tiền...*"), gach dau dong, bullet. Sau khi bo het, dong NHOM (ma 110)
+// bat dau bang chinh chu "TIEN", con dong CON ma 112 bat dau bang "CAC KHOAN"
+// - day la dau hieu CAU TRUC de phan biet 2 cap, khong phai doan theo so thu tu.
+// BAT BUOC it nhat 1 dau phan cach NGAY SAU so thu tu - y het chu y thiet ke o
+// isKnownBalanceSheetLevel1Label (xem comment "da phat hien qua PHS that"):
+// neu cho phep KHONG can dau phan cach thi nhanh [A-Z] se an mat chu dau cua
+// chinh tu "TIEN" ("TIEN" -> "IEN"), lam hong nhanh so khop ten tran. Da dinh
+// dung bay nay 1 lan khi viet ham nay (VHC Q3 mat 2.028 ty tien).
+const CASH_LABEL_PREFIX = /^[*••\-\s]*(?:(?:[IVXLCDM]+|[A-Z]|\d+(?:\.\d+)*)[.\/)\-,:]+\s*)?/;
+
+function stripCashLabelPrefix(label: string): string {
+  return label.replace(CASH_LABEL_PREFIX, '').replace(/\*+$/, '').trim();
+}
+
+function findTienVaTuongDuongTien(table: StatementTable): Row | null {
+  return findRowByLabel(table, (label) => {
+    // Nhanh 1 - GIU NGUYEN tang khop cu, de khong the hoi quy bao cao nao dang chay dung
+    if (label.includes('TIEN VA CAC KHOAN TUONG DUONG TIEN')) return true;
+    const body = stripCashLabelPrefix(label);
+    // Nhanh 2 - cac bien the ten ma 110 do duoc tren corpus ma marker cu truot:
+    // "I. Tiền và tương đương tiền" (thieu "cac khoan", 15 lan - SED), "I. Tiền,
+    // các khoản tương đương tiền" (dau phay thay chu "va", 2 lan), "I.Tiền các
+    // khoản tương đương tiền" (thieu chu "va", 2 lan). Doi hoi nhan BAT DAU bang
+    // "TIEN" nen 1.345+ dong con ma 112 ("2. Các khoản tương đương tiền") KHONG
+    // bi khop.
+    if (body.startsWith('TIEN') && body.includes('TUONG DUONG TIEN')) return true;
+    // Nhanh 3 - ten TRAN "Tiền" (DN khong co khoan tuong duong nao)
+    return body === 'TIEN';
+  });
+}
+
 // "- Nguyen gia" la dong CON, nhan lap lai GIONG HET nhau duoi MOI nhom TSCD
 // (huu hinh/vo hinh/thue tai chinh) va BDS dau tu - khong the tim rieng bang
 // ten (nhan qua chung chung). Tim dong cha "Tai san co dinh huu hinh" (nhan
@@ -317,14 +373,32 @@ const OTHER_METRICS: MetricDef[] = [
   // ca 3 cach viet co that trong corpus: "Dau tu nam giu den ngay dao han dai
   // han", "Cac khoan dau tu nam giu den ngay dao han", "Chung khoan dau tu giu
   // den ngay dao han".
+  //
+  // THU HEP LAI 2026-12-14 (quyet dinh nguoi dung): BO phan "HTM dai han",
+  // "Tien" chi con = Tien va tuong duong tien + Dau tu tai chinh NGAN HAN.
+  // Ly do: Thong tu 99/2025 BO 2 dong "Phai thu ve cho vay ngan han" (ma 135)
+  // va "...dai han" (ma 215), GOP cac khoan cho vay theo khe uoc vao chinh
+  // dong "Dau tu nam giu den ngay dao han" (TK 128). Tuc dong HTM dai han
+  // gio KHONG con thuan tien gui ky han nhu luc dat dinh nghia 2026-10-22
+  // nua, ma lan ca tien DA CHO VAY: VPL co 25.961 ty cho ben lien quan vay
+  // nam trong do (98% gia tri dong), NVL thi tien gui chi chiem 0,9% trong
+  // 29.915 ty. Toan thi truong khoang 191 nghin ty chuyen tu phai thu sang
+  // dong dau tu trong nam 2026. Cong vao "Tien" la dem tien da cho vay nhu
+  // tien mat, va nguong canh bao tren chi tieu nay lech theo.
+  //
+  // Nguoi dung nhan dinh (2026-12-14): cac khoan cho vay thuong duoc de o
+  // "Dau tu nam giu den ngay dao han DAI HAN", nen bo ve dung phan ngan han.
+  // Tach rieng phan cho vay khoi phan tien gui thi phai doc THUYET MINH, ma
+  // pipeline chi OCR 3 bang chinh - khong lam duoc o tang nay.
+  //
+  // Code cu giu lai duoi dang comment (quy uoc du an - xem
+  // feedback_keep_superseded_code_commented trong bo nho) de khoi phuc duoc
+  // neu sau nay doc duoc thuyet minh va tach duoc 2 phan:
+  //   byLabelInAssetSection(['DAU TU', 'DEN NGAY DAO HAN'], 'long', ['DU PHONG']),
   {
     label: 'Tiền',
     statement: 'balanceSheet',
-    finders: [
-      byLabel(['TIEN VA CAC KHOAN TUONG DUONG TIEN']),
-      byLabel(['DAU TU TAI CHINH NGAN HAN']),
-      byLabelInAssetSection(['DAU TU', 'DEN NGAY DAO HAN'], 'long', ['DU PHONG']),
-    ],
+    finders: [findTienVaTuongDuongTien, byLabel(['DAU TU TAI CHINH NGAN HAN'])],
     thresholds: BCDKT_THRESHOLDS,
   },
   // SUA 2026-07-15 (theo yeu cau nguoi dung - dinh nghia truoc do "chi ngan
@@ -356,6 +430,36 @@ const OTHER_METRICS: MetricDef[] = [
     label: 'Tồn kho',
     statement: 'balanceSheet',
     finders: [byLabel(['HANG TON KHO'], [], true)],
+    thresholds: BCDKT_THRESHOLDS,
+  },
+  // THEM 2026-12-14 (yeu cau nguoi dung, nguong highlight dat GIONG "Ton kho").
+  // Thong tu 99/2025 TACH vat nuoi/cay trong RA KHOI "Hang ton kho", chuyen
+  // sang 2 muc rieng: "Tài sản sinh học ngắn hạn" (ma 150, trong TS ngan han)
+  // va "Tài sản sinh học dài hạn" (ma 230, trong TS dai han). Hau qua neu
+  // khong co chi tieu nay: BAF co hang ton kho 2.726 ty cuoi 2025 xuong 454 ty
+  // o Q3/2026 - nhin nhu sut 83% trong khi thuc chat 2.392 ty dan heo thit
+  // chuyen sang muc moi, va bang bien dong KHONG co cot nao cho thay phan gia
+  // tri do di dau. Do tren corpus: 949/2.011 bao cao da co dong nay.
+  //
+  // Cong CA 2 doan (giong cach "Phai thu khach hang" cong ngan+dai han): doan
+  // nao cong ty khong co thi finder tra null, sum tu dong bo qua.
+  //
+  // Dung byLabelInAssetSection (khoanh doan) thay vi byLabel vi 2 ly do do
+  // duoc tren corpus:
+  //  1. Co bao cao ghi TRAN "V. Tài sản sinh học" / "III. Tài sản sinh học"
+  //     (3+3 lan) - khong co hau to ngan/dai han, chi phan biet duoc BANG DOAN
+  //     no nam trong. Marker tran + khoanh doan bat duoc ca 2 cach viet.
+  //  2. Dong du phong "Dự phòng tổn thất tài sản sinh học ngắn hạn" (ma 153,
+  //     55 lan tren corpus) CHUA tron marker nay nhu 1 phan cau, phai loai -
+  //     gia tri am cua no da duoc tru san trong chinh dong nhom (150 = 151 +
+  //     152 + 153), cong them 1 lan nua la tru TRUNG.
+  {
+    label: 'TS Sinh học',
+    statement: 'balanceSheet',
+    finders: [
+      byLabelInAssetSection(['TAI SAN SINH HOC'], 'short', ['DU PHONG']),
+      byLabelInAssetSection(['TAI SAN SINH HOC'], 'long', ['DU PHONG']),
+    ],
     thresholds: BCDKT_THRESHOLDS,
   },
   {

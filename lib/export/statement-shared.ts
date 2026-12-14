@@ -1061,6 +1061,47 @@ const GROUP_LABEL_SYNONYM_CANONICAL: Record<string, string> = {
   // hạn" bi cong nham them ca gia tri VCSH) deu dua tren CUNG 1 ham nay - sua
   // 1 cho la fix duoc ca 2 trieu chung.
   'NGUON VON CHU SO HUU': 'VON CHU SO HUU',
+  // DA THU VA BO (2026-12-14) - KHONG duoc them lai neu khong co co che moi:
+  //   'TIEN': 'TIEN VA CAC KHOAN TUONG DUONG TIEN',
+  //
+  // Van de dinh chua: HAG/ACG/BTS/GMX/HNG/ST8/TNH/VHC... (21 bao cao, 42 lan)
+  // KHONG co khoan tuong duong tien nao nen ghi muc 110 TRONG KHONG la "Tiền"
+  // (HAG Q2/2026: "I. Tiền | 110" roi "1. Tiền | 111"). Dong NHOM do khong
+  // khop marker 'TIEN VA CAC KHOAN TUONG DUONG TIEN' nen ca khoi 110 dong gop
+  // 0 vao tong "cac muc con cua TS ngan han", bao lech SAI dung bang gia tri
+  // dong do (HAG: 1.243.494.285). Day la nhom lech lon nhat con lai tren
+  // corpus.
+  //
+  // Vi sao anh xa dong nghia KHONG dung duoc o day, trong khi dung duoc cho
+  // "Chi phí xây dựng cơ bản dở dang" o tren: cum "TIEN" la ten cua CA dong
+  // nhom (ma 110, o bao cao kieu HAG) LAN dong con (ma 111, o MOI bao cao -
+  // corpus co 1.508 dong ghi "1. Tiền"). Anh xa dong nghia bien tat ca 1.508
+  // dong CON do thanh "co ten cap 1 da biet", va hasReliableSubtotalSignal chi
+  // can DUNG 1 dong khop ten cap 1 la coi bang do "du tin hieu de kiem tra
+  // cheo". Hau qua do duoc bang scripts/_debug-warning-diff-2026-12-14.ts:
+  // THEM 61 canh bao lech SAI tren ~30 bao cao (ABI, AAN, ASG, AST, CIA, DAE,
+  // HNR, ICF, IDC, KDC, KGM, NHT, SCJ, SED, SMN, STH, SZE, TDW, TIP, TMP, VE4,
+  // VET, VFC, VHF, VPI, VST) - nhieu hon ca 42 ca no chua.
+  //
+  // Co che hong, khoanh duoc o ABI Q3/2026: bao cao nay IN DAM nhan nhom
+  // ("*I. Tiền và các khoản tương đương tiền*", "*IV. Hàng tồn kho*") va
+  // normalizeLabelText GIU nguyen dau sao, nen cac dong NHOM that chua bao gio
+  // khop marker nao. Khi dong con "1. Tiền" bong khop, bo chon "muc con" chi
+  // con lai dung 2 dong CON khop ten ("1. Tiền" 85.039.413.755 + "1. Hàng tồn
+  // kho" 7.052.889.535 = 92.092.303.290) va bao lech so voi dong TS ngan han
+  // 4.954.199.026.080 - tu tin bao sai thay vi im lang nhu truoc.
+  //
+  // Muon chua lai thi phai la co che co XET CAU TRUC (vd: chi coi dong ten
+  // tran "Tiền" la dong nhom khi trong bang KHONG co dong nao chua ca cum
+  // "Tiền và các khoản tương đương tiền"), chu khong phai anh xa ten thuan
+  // tuy - va phai do lai bang chinh script tren. Theo quy tac 5 muc "regression
+  // toan corpus" trong CLAUDE.md: thay doi lam doi ket qua hang tram bao cao ma
+  // khong kiem chung noi thi BO.
+  //
+  // Rieng CON SO hien ra cho nguoi dung thi DA duoc chua o tang phan tich, noi
+  // khong dinh gi toi co che tin hieu nay: xem findTienVaTuongDuongTien trong
+  // lib/analysis.ts (HAG "Tien" 3.963.342.950 -> 5.206.837.235). Cai con lai o
+  // day thuan tuy la co canh bao lech tong, khong lam sai so hien thi.
 };
 
 export function normalizeGroupLabelForContentMatch(label: string): string {
