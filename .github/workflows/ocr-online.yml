@@ -36,7 +36,7 @@ jobs:
           # Hoi so du Mistral truoc khi OCR, thieu thi hoi anh Hoang qua Telegram - xem lib/credit-gate.ts
           CREDIT_DISPATCH_TOKEN: ${{ secrets.CREDIT_DISPATCH_TOKEN }}
           MISTRAL_OCR_MODEL: ${{ secrets.MISTRAL_OCR_MODEL }}
-        run: npx tsx scripts/ocr-online.ts
+        run: npx tsx scripts/_thu-cong-credit.ts
       # Commit ket qua ke ca khi buoc OCR loi (if: always()) - phan da tra tien (results/*.part.md, status) khong mat.
       - name: Commit ket qua
         if: always()
