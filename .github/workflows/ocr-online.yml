@@ -29,6 +29,17 @@ jobs:
           node-version: 22
           cache: 'npm'
       - run: npm ci
+      # Anh Hoang yeu cau 24/12/2026: moi lan goi OCR thi kiem so du Mistral, con it thi nhan Telegram.
+      # Viec kiem nam o repo rieng tu hoangxin/canh-bao-credit (cookie Mistral chi o do); day chi goi no chay.
+      # CREDIT_DISPATCH_TOKEN: PAT fine-grained chi co quyen Actions tren repo do. Loi o day khong lam hong OCR.
+      - name: Kiem credit truoc OCR
+        continue-on-error: true
+        env:
+          CREDIT_DISPATCH_TOKEN: ${{ secrets.CREDIT_DISPATCH_TOKEN }}
+        run: |
+          curl -sS -m 20 --fail-with-body -X POST -H "Authorization: Bearer $CREDIT_DISPATCH_TOKEN" -d '{"ref":"main"}' \
+            https://api.github.com/repos/hoangxin/canh-bao-credit/actions/workflows/kiem-credit.yml/dispatches \
+            || echo "::warning::Khong goi duoc canh-bao-credit, luot nay chua kiem so du Mistral"
       - name: OCR theo phieu
         env:
           MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
@@ -44,3 +55,12 @@ jobs:
           if git diff --cached --quiet; then echo "Khong co gi moi"; exit 0; fi
           git commit -m "ocr-online: ket qua $(date -u +%Y-%m-%dT%H:%MZ)"
           for i in 1 2 3; do git pull --rebase origin ocr-online && git push origin HEAD:ocr-online && break; sleep 5; done
+      - name: Kiem credit sau OCR
+        if: always()
+        continue-on-error: true
+        env:
+          CREDIT_DISPATCH_TOKEN: ${{ secrets.CREDIT_DISPATCH_TOKEN }}
+        run: |
+          curl -sS -m 20 --fail-with-body -X POST -H "Authorization: Bearer $CREDIT_DISPATCH_TOKEN" -d '{"ref":"main"}' \
+            https://api.github.com/repos/hoangxin/canh-bao-credit/actions/workflows/kiem-credit.yml/dispatches \
+            || echo "::warning::Khong goi duoc canh-bao-credit, luot nay chua kiem so du Mistral"
