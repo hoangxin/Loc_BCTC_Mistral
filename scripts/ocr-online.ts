@@ -34,6 +34,7 @@ import { BROWSER_DOWNLOAD_HEADERS, withTransientRetry } from '../lib/http';
 import { callMistralOcrBatch } from '../lib/ai/mistral-ocr-batch';
 import { callMistralOcr } from '../lib/ai/mistral-ocr';
 import { parseOcrMode, type OcrMode } from '../lib/ocr-mode';
+import { CREDIT_STOP_NOTE, creditAllowsOcr } from '../lib/credit-gate';
 
 const ROOT = 'ocr-online';
 const JOB_DIR = join(ROOT, 'jobs');
@@ -161,6 +162,15 @@ async function processJob(jobFile: string): Promise<void> {
     return;
   }
   await saveStatus(st);
+  if (!DRY_RUN && !(await creditAllowsOcr(st.pages_to_ocr, mode, `${job.ma}, ${st.pages_to_ocr} trang`))) {
+    // Dung lai trang thai nay (khong dat ten moi): workflow va skill ocr-market-data deu hieu la phieu da dung han,
+    // khong tu chay lai va khong tinh vao chi phi ngay. Ly do that nam o note; muon OCR thi gui phieu moi.
+    st.state = 'VUOT_SO_TRANG_DA_BAO_GIA';
+    st.note = CREDIT_STOP_NOTE;
+    st.finished_at = new Date().toISOString();
+    await saveStatus(st);
+    return;
+  }
 
   // Buoc 2 (TON PHI): OCR tung file chua co cache.
   for (const { idx, path } of todo) {
