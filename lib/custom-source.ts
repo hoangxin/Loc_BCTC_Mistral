@@ -5,6 +5,8 @@ import axios from 'axios';
 import { BROWSER_DOWNLOAD_HEADERS, BROWSER_USER_AGENT, withTransientRetry } from './http';
 import { DOWNLOAD_RETRY_ATTEMPTS, DOWNLOAD_RETRY_DELAYS_MS } from './download';
 import { callMistralChat } from './ai/mistral-chat';
+import { CREDIT_STOP_NOTE, creditAllowsOcr } from './credit-gate';
+import { MAX_PROBE_PAGES } from './export/financial-statements';
 import { resolveReportSourceFiles, cleanupDownloadedFile } from './report-source';
 import { extractReportContent } from './report-extract';
 import { computeAnalysisRows } from './analysis';
@@ -331,6 +333,9 @@ export async function runCustomSourceCheck(
   overrides: CustomSourceOverrides,
   ocrMode: OcrMode = DEFAULT_OCR_MODE
 ): Promise<FetchStatus> {
+  if (!(await creditAllowsOcr(MAX_PROBE_PAGES, ocrMode, `BCTC ${overrides.stockCode} từ link riêng`))) {
+    return writeCustomSourceCheck({ requestId, url, found: false, message: CREDIT_STOP_NOTE });
+  }
   const result = await browseForReport(url, ocrMode, overrides);
 
   if (result.found) {

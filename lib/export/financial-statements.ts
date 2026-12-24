@@ -266,7 +266,7 @@ const EXPAND_STEP = 2;
 // "Thuyet minh", vd do trang bi doc sai/thieu) co the OCR toi tan cuoi file
 // (hang chuc trang), ton kem vo ich - BCDKT/KQKD/LCTT chuan (Thong tu 200/2014,
 // 99/2025) chua bao gio can toi 20 trang cho toi ca 3 bang chinh.
-const MAX_PROBE_PAGES = 20;
+export const MAX_PROBE_PAGES = 20;
 
 // So trang CUOI tai lieu se OCR them khi vong lap tien da ket thuc ma ca 3
 // bang chinh VAN 0 dong (xem "DO PHAN DUOI" trong extractFinancialStatementsWithOcrProbe).

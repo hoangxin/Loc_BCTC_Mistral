@@ -6,9 +6,10 @@ import { periodDisplayLabel, periodFolderSlug } from './period-label';
 import { filterReports, filterExclusionReason } from './filter';
 import { downloadOne, DownloadTimeoutError } from './download';
 import { sleep } from './http';
+import { creditAllowsOcr } from './credit-gate';
 import { resolveReportSourceFiles, cleanupDownloadedFile, type ResolvedReportFile } from './report-source';
 import { extractReportContent, type ReportContentResult } from './report-extract';
-import { hasBothPrimaryStatements, shouldRetryIncompleteReport } from './export/financial-statements';
+import { hasBothPrimaryStatements, MAX_PROBE_PAGES, shouldRetryIncompleteReport } from './export/financial-statements';
 import { computeAnalysisRows } from './analysis';
 import { classifyStatementScope } from './statement-scope';
 import { saveProductionOcrMarkdown } from './ocr-markdown-store';
@@ -500,6 +501,15 @@ export async function runFetchPipeline(options: RunFetchPipelineOptions = {}): P
     function flushProgress() {
       writeStatus(buildStatus(true));
     }
+
+    // Hoi so du Mistral truoc khi tai/OCR (xem lib/credit-gate.ts). Uoc tinh theo tran trang/bao cao nen la muc CAO
+    // NHAT. Khong duoc phep thi de hang doi rong: moi bao cao tu vao interruptedReports, khong mat gi, chay lai duoc.
+    const creditOk = await creditAllowsOcr(
+      matched.length * MAX_PROBE_PAGES,
+      ocrMode,
+      `BCTC ${periodDisplayLabel(term)}, ${matched.length} báo cáo`
+    );
+    if (!creditOk) queue = [];
 
     console.time('[perf] downloadResolveExtract');
     async function worker() {

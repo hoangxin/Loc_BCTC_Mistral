@@ -87,7 +87,8 @@ jobs:
     # chac chan cham tran cu, huy ca job du flushProgress da giu duoc tien do.
     # Day KHONG phai gioi han cung cua GitHub (runner do GitHub host cho phep
     # toi 360 phut/job) - la con so tu chon, nen nang duoc tu do.
-    timeout-minutes: 120
+    # 120 -> 200 (25/12/2026): cong them toi da 78 phut cho anh Hoang tra loi khi thieu credit (lib/credit-gate.ts).
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -95,21 +96,11 @@ jobs:
           node-version: 22
           cache: 'npm'
       - run: npm ci
-      # Anh Hoang yeu cau 24/12/2026: moi lan goi OCR thi kiem so du Mistral, con it thi nhan Telegram.
-      # Viec kiem nam o repo rieng tu hoangxin/canh-bao-credit (cookie Mistral chi o do); day chi goi no chay.
-      # CREDIT_DISPATCH_TOKEN: PAT fine-grained chi co quyen Actions tren repo do. Loi o day khong lam hong OCR.
-      - name: Kiem credit truoc OCR
-        if: github.event.inputs.mode != 'clear'
-        continue-on-error: true
-        env:
-          CREDIT_DISPATCH_TOKEN: ${{ secrets.CREDIT_DISPATCH_TOKEN }}
-        run: |
-          curl -sS -m 20 --fail-with-body -X POST -H "Authorization: Bearer $CREDIT_DISPATCH_TOKEN" -d '{"ref":"main"}' \
-            https://api.github.com/repos/hoangxin/canh-bao-credit/actions/workflows/kiem-credit.yml/dispatches \
-            || echo "::warning::Khong goi duoc canh-bao-credit, luot nay chua kiem so du Mistral"
       - name: Run fetch pipeline
         env:
           MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          # Hoi so du Mistral truoc khi OCR, thieu thi hoi anh Hoang qua Telegram - xem lib/credit-gate.ts
+          CREDIT_DISPATCH_TOKEN: ${{ secrets.CREDIT_DISPATCH_TOKEN }}
           MISTRAL_OCR_MODEL: ${{ secrets.MISTRAL_OCR_MODEL }}
           MISTRAL_CHAT_MODEL: ${{ secrets.MISTRAL_CHAT_MODEL }}
           FETCH_MODE: ${{ github.event.inputs.mode }}
@@ -204,6 +195,8 @@ jobs:
         with:
           commit_message: 'chore: cap nhat ket qua BCTC'
           file_pattern: data/fetch-status/** data/ocr-markdown/**
+      # OCR xong ma so du cham nguong thi nhan Telegram (repo rieng tu hoangxin/canh-bao-credit).
+      # CREDIT_DISPATCH_TOKEN: PAT fine-grained chi co quyen Actions tren repo do. Loi o day khong lam hong OCR.
       - name: Kiem credit sau OCR
         if: always() && github.event.inputs.mode != 'clear'
         continue-on-error: true
