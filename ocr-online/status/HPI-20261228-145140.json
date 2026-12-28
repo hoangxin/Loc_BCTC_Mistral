@@ -1,0 +1,49 @@
+{
+ "job_id": "HPI-20261228-145140",
+ "ma": "HPI",
+ "state": "XONG",
+ "ocr_mode": "batch",
+ "quoted_pages": 188,
+ "started_at": "2026-12-28T07:52:16.425Z",
+ "dry_run": false,
+ "items": [
+  {
+   "url": "https://owa.hnx.vn/ftp///cims/2026/12_W4/000000017129879_VI_Congbothongtin.pdf",
+   "loai": "DHCD_BB",
+   "nhan": "DHDCD_BT_2026_NQ",
+   "state": "XONG",
+   "sha256": "adc5e800e66760b93ed20fad3df51662a78b0cdababbd09044ddffcd11f23394",
+   "pages": 22,
+   "result": "ocr-online/results/adc5e800e66760b93ed20fad3df51662a78b0cdababbd09044ddffcd11f23394.md"
+  },
+  {
+   "url": "https://owa.hnx.vn/ftp///cims/2026/12_W4/000000017130358_VI_CongbothongtinnhansuKS.pdf",
+   "loai": "KHAC",
+   "nhan": "CBTT_nhansu_2026_12",
+   "state": "XONG",
+   "sha256": "2db036d6f258f3e6e8548f9b60e5b9cd17ea016de0b16da3fde1e56f19e92028",
+   "pages": 6,
+   "result": "ocr-online/results/2db036d6f258f3e6e8548f9b60e5b9cd17ea016de0b16da3fde1e56f19e92028.md"
+  },
+  {
+   "url": "https://owa.hnx.vn/ftp///cims/2026/12_W4/000000017130359_ThongtinNNB_NCLQ.pdf",
+   "loai": "KHAC",
+   "nhan": "NNB_NCLQ_2026_12",
+   "state": "XONG",
+   "sha256": "78d75bdba7109182ba1570d0d310ac614c47c2fbfafd98754fe1b6625f57354b",
+   "pages": 57,
+   "result": "ocr-online/results/78d75bdba7109182ba1570d0d310ac614c47c2fbfafd98754fe1b6625f57354b.md"
+  },
+  {
+   "url": "https://owa.hnx.vn/ftp///cims/2026/12_W4/000000017131410_VN_CapnhattailieuDHDCDBT2026_Compressed.pdf",
+   "loai": "DHCD_TL",
+   "nhan": "DHDCD_BT_2026_capnhat",
+   "state": "XONG",
+   "sha256": "48874a113a063172e02d5a47269f92f2f4b53826da8e4d90a51c1ecec618cfbb",
+   "pages": 103,
+   "result": "ocr-online/results/48874a113a063172e02d5a47269f92f2f4b53826da8e4d90a51c1ecec618cfbb.md"
+  }
+ ],
+ "pages_to_ocr": 188,
+ "finished_at": "2026-12-28T07:59:32.067Z"
+}
