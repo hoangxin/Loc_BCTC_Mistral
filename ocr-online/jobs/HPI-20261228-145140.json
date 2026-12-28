@@ -1,0 +1,42 @@
+{
+ "job_id": "HPI-20261228-145140",
+ "ma": "HPI",
+ "ocr_mode": "batch",
+ "quoted_pages": 188,
+ "gui_luc": "2026-12-28T14:51:40+07:00",
+ "duyet": "anh-xac-nhan",
+ "items": [
+  {
+   "url": "https://owa.hnx.vn/ftp///cims/2026/12_W4/000000017129879_VI_Congbothongtin.pdf",
+   "loai": "DHCD_BB",
+   "nhan": "DHDCD_BT_2026_NQ",
+   "referer": "https://hnx.vn/vi-vn/m-tin-tuc-hnx/tintuc-646048-1.html",
+   "ten": "DHCD_BB_HPI_NQ_DHDCDBT2026_pdf.pdf",
+   "trang": 22
+  },
+  {
+   "url": "https://owa.hnx.vn/ftp///cims/2026/12_W4/000000017130358_VI_CongbothongtinnhansuKS.pdf",
+   "loai": "KHAC",
+   "nhan": "CBTT_nhansu_2026_12",
+   "referer": "https://hnx.vn/vi-vn/m-tin-tuc-hnx/tintuc-646049-1.html",
+   "ten": "KHAC_HPI_CBTT_nhansu_20261224_pdf.pdf",
+   "trang": 6
+  },
+  {
+   "url": "https://owa.hnx.vn/ftp///cims/2026/12_W4/000000017130359_ThongtinNNB_NCLQ.pdf",
+   "loai": "KHAC",
+   "nhan": "NNB_NCLQ_2026_12",
+   "referer": "https://hnx.vn/vi-vn/m-tin-tuc-hnx/tintuc-646049-1.html",
+   "ten": "KHAC_HPI_NNB_NCLQ_20261224_pdf.pdf",
+   "trang": 57
+  },
+  {
+   "url": "https://owa.hnx.vn/ftp///cims/2026/12_W4/000000017131410_VN_CapnhattailieuDHDCDBT2026_Compressed.pdf",
+   "loai": "DHCD_TL",
+   "nhan": "DHDCD_BT_2026_capnhat",
+   "referer": "https://hnx.vn/vi-vn/m-tin-tuc-hnx/tintuc-646048-1.html",
+   "ten": "DHCD_TL_HPI_CapnhattailieuDHDCDBT2026_pdf.pdf",
+   "trang": 103
+  }
+ ]
+}
