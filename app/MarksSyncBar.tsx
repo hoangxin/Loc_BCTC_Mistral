@@ -31,7 +31,7 @@ export default function MarksSyncBar() {
 
   return (
     <div className="marks-sync-bar">
-      <span className={`marks-sync-status ${syncState.kind}`} title="Trạng thái đồng bộ đánh dấu (Lưu ý / Đã xong / ghi chú / ô tô màu / mã theo dõi)">
+      <span className={`marks-sync-status ${syncState.kind}`} title="Trạng thái đồng bộ đánh dấu (Lưu ý / Đã xong / ghi chú / ô tô màu)">
         {label}
       </span>
       <button type="button" className="marks-sync-button" onClick={() => void syncNow()} disabled={syncState.kind === 'syncing'}>

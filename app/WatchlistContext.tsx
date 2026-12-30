@@ -11,6 +11,7 @@ import {
   type HighlightState as SharedHighlightState,
   type ReportMarkState as SharedReportMarkState,
 } from '@/lib/report-marks';
+import { canGui, doi, hienThi, nhanGoc, RE_MA, type WatchlistChung } from '@/lib/watchlist-chung';
 
 const STORAGE_KEY = 'bctc-watchlist-v1';
 // Ban DOC day du (kem dau thoi gian tung muc) dung de dong bo len server -
@@ -33,6 +34,12 @@ const SYNC_DEBOUNCE_MS = 4000;
 const AUTO_SYNC_MIN_INTERVAL_MS = 24 * 60 * 60 * 1000;
 // Luu o localStorage chu khong phai trong RAM: F5 lai khong duoc coi la "chua
 // dong bo bao gio", neu khong thi chi can tai lai trang la lai them 1 commit.
+// Watchlist KHONG con nam trong MarksDoc nua (tu 2026-12-30): ban goc la danh
+// muc chung o hx-news, xem app/api/watchlist/route.ts. doc.codes giu nguyen lam
+// du lieu cu, khong doc cung khong ghi, tru lan mo dau tien (xem docChung).
+const CHUNG_STORAGE_KEY = 'bctc-watchlist-chung-v1';
+// Moi ma trong ban user-marks tinh toi luc nay da duoc chuyen san vao danh muc chung.
+const DA_CHUYEN_TOI = Date.parse('2026-11-26T07:08:54Z');
 const LAST_SYNC_STORAGE_KEY = 'bctc-watchlist-last-sync-v1';
 
 function readLastSyncAt(): number {
@@ -163,11 +170,29 @@ function saveDoc(doc: MarksDoc) {
   }
 }
 
+function docChung(): WatchlistChung {
+  try {
+    const luu = JSON.parse(window.localStorage.getItem(CHUNG_STORAGE_KEY) ?? 'null') as WatchlistChung | null;
+    if (luu && Array.isArray(luu.goc) && luu.cho) return luu;
+  } catch {
+    // hong thi dung lai tu dau: ban goc van con nguyen tren server
+  }
+  const cu = Object.entries(loadDoc().codes);
+  return {
+    goc: cu.filter(([, e]) => e.value).map(([ma]) => ma),
+    cho: Object.fromEntries(
+      cu.filter(([ma, e]) => e.at > DA_CHUYEN_TOI && RE_MA.test(ma)).map(([ma, e]) => [ma, { them: !!e.value, at: e.at }])
+    ),
+  };
+}
+
 interface WatchlistContextValue {
   watchlist: Set<string>;
   isWatched: (code: string) => boolean;
   addToWatchlist: (code: string) => void;
   removeFromWatchlist: (code: string) => void;
+  // '' = khong co gi can bao.
+  watchlistStatus: string;
   // undefined = chua tung doi - dung tier tu nhien cua o (level1/level2).
   getHighlightOverride: (key: string) => HighlightState | undefined;
   setHighlightOverride: (key: string, state: HighlightState) => void;
@@ -223,7 +248,7 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
   // applyDocChange (doc - sua - ghi), khong con buoc ghi de nao de ma chan.
   useEffect(() => {
     const stored = toLegacyState(loadDoc());
-    setCodes(new Set(stored.codes));
+    setCodes(new Set(hienThi(docChung())));
     setOverrides(new Map(stored.highlightOverrides));
     setReportMarks(new Map(stored.reportMarks));
     setReportNotes(new Map(stored.reportNotes));
@@ -234,9 +259,9 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
   // ban o CAC TAB KHAC (khong ban o chinh tab vua ghi) - dung nhu can.
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === CHUNG_STORAGE_KEY) setCodes(new Set(hienThi(docChung())));
       if (event.key !== null && event.key !== STORAGE_KEY && event.key !== DOC_STORAGE_KEY) return;
       const stored = toLegacyState(loadDoc());
-      setCodes(new Set(stored.codes));
       setOverrides(new Map(stored.highlightOverrides));
       setReportMarks(new Map(stored.reportMarks));
       setReportNotes(new Map(stored.reportNotes));
@@ -258,11 +283,81 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
   const applyDoc = useCallback((doc: MarksDoc) => {
     saveDoc(doc);
     const legacy = toLegacyState(doc);
-    setCodes(new Set(legacy.codes));
     setOverrides(new Map(legacy.highlightOverrides));
     setReportMarks(new Map(legacy.reportMarks));
     setReportNotes(new Map(legacy.reportNotes));
   }, []);
+
+  const [watchlistStatus, setWatchlistStatus] = useState('');
+  const chungTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const luuChung = useCallback((w: WatchlistChung) => {
+    try {
+      window.localStorage.setItem(CHUNG_STORAGE_KEY, JSON.stringify(w));
+    } catch (error) {
+      console.error('Khong luu duoc watchlist vao localStorage', error);
+    }
+    setCodes(new Set(hienThi(w)));
+  }, []);
+
+  // 1 vong: gui thay doi chua gui -> doc lai ban goc -> con thay doi chua thay
+  // o ban goc thi hen vong sau. Doc-sua-ghi tung buoc nen 2 tab khong de nhau.
+  const dongBoChung = useCallback(async () => {
+    const goi = async (init?: RequestInit) => {
+      const r = await fetch('/api/watchlist', { cache: 'no-store', ...init });
+      const d = (await r.json().catch(() => null)) as { ok?: boolean; codes?: string[]; error?: string } | null;
+      if (!r.ok || !d?.ok) throw new Error(d?.error ?? `Lỗi ${r.status}`);
+      return d;
+    };
+    let cho = 10_000;
+    try {
+      const truoc = docChung();
+      const gui = canGui(truoc, Date.now());
+      if (gui.length) {
+        setWatchlistStatus('Đang lưu…');
+        await goi({
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ them: gui.filter((m) => truoc.cho[m].them), bo: gui.filter((m) => !truoc.cho[m].them) }),
+        });
+        const w = docChung();
+        for (const m of gui) if (w.cho[m]?.at === truoc.cho[m].at) w.cho[m].guiLuc = Date.now();
+        luuChung(w);
+      }
+      const { codes: goc = [] } = await goi();
+      luuChung(nhanGoc(docChung(), goc, Date.now()));
+      setWatchlistStatus('');
+    } catch (error) {
+      const chu = error instanceof Error ? error.message : String(error);
+      setWatchlistStatus(Object.keys(docChung().cho).length ? `${chu}. Mã vừa đổi vẫn giữ ở trình duyệt này, sẽ tự gửi lại.` : chu);
+      cho = 60_000;
+    }
+    if (chungTimer.current) clearTimeout(chungTimer.current);
+    chungTimer.current = Object.keys(docChung().cho).length ? setTimeout(() => void dongBoChung(), cho) : null;
+  }, [luuChung]);
+
+  // Mo trang hoac quay lai tab: lay ban moi nhat, vi co the vua sua o hx-news.
+  useEffect(() => {
+    void dongBoChung();
+    const khiQuayLai = () => {
+      if (document.visibilityState === 'visible') void dongBoChung();
+    };
+    document.addEventListener('visibilitychange', khiQuayLai);
+    return () => {
+      document.removeEventListener('visibilitychange', khiQuayLai);
+      if (chungTimer.current) clearTimeout(chungTimer.current);
+    };
+  }, [dongBoChung]);
+
+  const doiMa = useCallback(
+    (ma: string, them: boolean) => {
+      luuChung(doi(docChung(), ma, them, Date.now()));
+      // Gom cac lan bam lien tiep thanh 1 lan luu.
+      if (chungTimer.current) clearTimeout(chungTimer.current);
+      chungTimer.current = setTimeout(() => void dongBoChung(), 2000);
+    },
+    [luuChung, dongBoChung]
+  );
 
   // Day ban doc hien tai len server roi GOP ban server tra ve - 2 chieu trong
   // 1 lan goi, nen may khac danh dau gi cung ve day du.
@@ -375,7 +470,7 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
         const legacy = toLegacyState(merged);
         return {
           ok: true,
-          message: `Đã nhập: ${legacy.reportMarks.length} đánh dấu, ${legacy.reportNotes.length} ghi chú, ${legacy.highlightOverrides.length} ô tô màu, ${legacy.codes.length} mã theo dõi.`,
+          message: `Đã nhập: ${legacy.reportMarks.length} đánh dấu, ${legacy.reportNotes.length} ghi chú, ${legacy.highlightOverrides.length} ô tô màu.`,
         };
       } catch (error) {
         return { ok: false, message: `Không đọc được file: ${error instanceof Error ? error.message : String(error)}` };
@@ -389,17 +484,16 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
   const addToWatchlist = useCallback(
     (code: string) => {
       const normalized = code.trim().toUpperCase();
-      if (!normalized) return;
-      applyDocChange((doc) => ({ ...doc, codes: { ...doc.codes, [normalized]: { value: true, at: Date.now() } } }));
+      if (RE_MA.test(normalized)) doiMa(normalized, true);
     },
-    [applyDocChange]
+    [doiMa]
   );
 
   const removeFromWatchlist = useCallback(
     (code: string) => {
-      applyDocChange((doc) => ({ ...doc, codes: { ...doc.codes, [code]: { value: null, at: Date.now() } } }));
+      doiMa(code, false);
     },
-    [applyDocChange]
+    [doiMa]
   );
 
   const setHighlightOverride = useCallback(
@@ -429,6 +523,7 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
       isWatched: (code: string) => codes.has((code ?? '').toUpperCase()),
       addToWatchlist,
       removeFromWatchlist,
+      watchlistStatus,
       getHighlightOverride: (key: string) => overrides.get(key),
       setHighlightOverride,
       getReportMark: (filePath: string) => reportMarks.get(filePath),
@@ -447,6 +542,7 @@ export function WatchlistProvider({ children }: { children: ReactNode }) {
       reportNotes,
       addToWatchlist,
       removeFromWatchlist,
+      watchlistStatus,
       setHighlightOverride,
       setReportMark,
       setReportNote,

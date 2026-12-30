@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { RE_MA } from '@/lib/watchlist-chung';
 import { useWatchlist } from './WatchlistContext';
 
 // Nut Watchlist (yeu cau nguoi dung 2026-07-18) - dat CHUNG dong voi Xuat
@@ -9,9 +10,10 @@ import { useWatchlist } from './WatchlistContext';
 // doi tab) nen them/xoa o day tu dong hien ra o TAT CA cac tab ky/loai hinh
 // DN khac, khong can lam lai rieng tung noi.
 export default function WatchlistButton() {
-  const { watchlist, addToWatchlist, removeFromWatchlist } = useWatchlist();
+  const { watchlist, addToWatchlist, removeFromWatchlist, watchlistStatus } = useWatchlist();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
+  const [sai, setSai] = useState('');
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -27,12 +29,11 @@ export default function WatchlistButton() {
     e.preventDefault();
     // Cho go nhieu ma cung luc, cach nhau dau phay/khoang trang (tien dung
     // khi paste ca danh sach ma CK).
-    input
-      .split(/[\s,;]+/)
-      .map((code) => code.trim())
-      .filter(Boolean)
-      .forEach((code) => addToWatchlist(code));
-    setInput('');
+    const nhap = input.toUpperCase().split(/[\s,;]+/).filter(Boolean);
+    const maSai = nhap.filter((code) => !RE_MA.test(code));
+    nhap.filter((code) => RE_MA.test(code)).forEach((code) => addToWatchlist(code));
+    setInput(maSai.join(', '));
+    setSai(maSai.length ? 'Mã phải gồm đúng 3 chữ hoặc số.' : '');
   }
 
   const codes = Array.from(watchlist).sort();
@@ -56,6 +57,7 @@ export default function WatchlistButton() {
               Thêm
             </button>
           </form>
+          {(sai || watchlistStatus) && <span className="watchlist-empty">{sai || watchlistStatus}</span>}
           {codes.length === 0 ? (
             <span className="watchlist-empty">Chưa có mã nào trong watchlist.</span>
           ) : (
@@ -74,6 +76,9 @@ export default function WatchlistButton() {
               ))}
             </div>
           )}
+          <a className="watchlist-empty" href="https://hx-news.vercel.app/danh-muc" target="_blank" rel="noreferrer">
+            Danh mục chung với Lọc tin
+          </a>
         </div>
       )}
     </div>
