@@ -7,29 +7,46 @@ export const maxDuration = 30;
 
 // Watchlist DUNG CHUNG voi trang danh muc cua Loc_Tin_Deepseek (yeu cau nguoi
 // dung 2026-12-30: them/xoa ma o ben nao thi ben kia cung doi). Chi co MOT ban
-// goc: data/theo-doi.md trong repo Loc_Tin_Deepseek, doc/ghi qua API cua
-// hx-news. Ben nay KHONG giu ban rieng nen khong co chuyen 2 ban lech nhau.
+// goc: data/theo-doi.md trong repo Loc_Tin_Deepseek. Ben nay KHONG giu ban
+// rieng nen khong co chuyen 2 ban lech nhau.
 //
-// Goi qua server (khong goi thang tu trinh duyet) de khoi vuong CORS, va de sau
-// nay hx-news them dang nhap thi chi can them 1 header o day.
-const API = `${process.env.HX_NEWS_URL ?? 'https://hx-news.vercel.app'}/api/danh-muc`;
+// Noi thang voi GitHub, KHONG qua hx-news: hx-news nam sau Vercel
+// Authentication nen server nay goi sang chi nhan trang dang nhap (thu that
+// 2026-12-30). GITHUB_DISPATCH_TOKEN phai duoc cap ca repo Loc_Tin_Deepseek.
+const API = 'https://api.github.com/repos/hoangxin/Loc_Tin_Deepseek';
+const NHANH = 'master';
 const MA = /^[A-Z0-9]{3}$/;
 
+function headers(accept: string) {
+  const token = process.env.GITHUB_DISPATCH_TOKEN;
+  if (!token) throw new Error('server thiếu GITHUB_DISPATCH_TOKEN');
+  return { Authorization: `Bearer ${token}`, Accept: accept, 'X-GitHub-Api-Version': '2022-11-28' };
+}
+
 function loi(error: unknown) {
-  const tuApi = axios.isAxiosError(error) ? (error.response?.data as { error?: string } | undefined)?.error : undefined;
-  const chu = tuApi ?? (error instanceof Error ? error.message : String(error));
+  const ma = axios.isAxiosError(error) ? error.response?.status : undefined;
+  const chu =
+    ma === 401 || ma === 403 || ma === 404
+      ? `khóa GitHub của trang này chưa được cấp quyền vào Loc_Tin_Deepseek (${ma})`
+      : error instanceof Error ? error.message : String(error);
   return NextResponse.json({ ok: false, error: `Không nối được danh mục chung: ${chu}` }, { status: 502 });
 }
 
 export async function GET() {
   try {
     const { data } = await withTransientRetry(
-      () => axios.get<{ theoDoi?: { ma: string }[] }>(API, { timeout: 10000 }),
+      () =>
+        axios.get<string>(`${API}/contents/data/theo-doi.md?ref=${NHANH}`, {
+          headers: headers('application/vnd.github.raw+json'),
+          responseType: 'text',
+          timeout: 10000,
+        }),
       { attempts: 2, delaysMs: [1000] }
     );
-    // Trang dang nhap/trang loi tra ve HTML 200: khong duoc coi la "danh muc rong".
-    if (!Array.isArray(data?.theoDoi)) throw new Error('hx-news trả về sai định dạng');
-    return NextResponse.json({ ok: true, codes: data.theoDoi.map((x) => x.ma) });
+    const o1 = String(data).split('\n').filter((d) => d.trim().startsWith('|')).map((d) => d.split('|')[1]?.trim() ?? '');
+    // Khong thay dong tieu de thi file sai dinh dang: khong duoc coi la "danh muc rong".
+    if (!o1.some((o) => o.toLowerCase() === 'mã')) throw new Error('file danh mục sai định dạng');
+    return NextResponse.json({ ok: true, codes: o1.filter((o) => MA.test(o)) });
   } catch (error) {
     return loi(error);
   }
@@ -43,7 +60,12 @@ export async function POST(request: Request) {
   if (!them.length && !bo.length) return NextResponse.json({ ok: false, error: 'Không có mã hợp lệ.' }, { status: 400 });
   try {
     // Khong tu gui lai khi loi mang: phia trinh duyet giu thay doi va gui lai sau.
-    await axios.post(API, { luuMa: them.map((ma) => ({ ma })), boMa: bo }, { timeout: 25000 });
+    const thayDoi = { luuMa: them.map((ma) => ({ ma })), boMa: bo, themCongTy: [], boCongTy: [] };
+    await axios.post(
+      `${API}/actions/workflows/luu-danh-muc.yml/dispatches`,
+      { ref: NHANH, inputs: { thay_doi: Buffer.from(JSON.stringify(thayDoi), 'utf8').toString('base64') } },
+      { headers: headers('application/vnd.github+json'), timeout: 25000 }
+    );
     return NextResponse.json({ ok: true });
   } catch (error) {
     return loi(error);

@@ -185,6 +185,7 @@ Biến môi trường (`.env` cho local; xem mục dispatch dưới để biết
   `.github/workflows/fetch-bctc.yml`. KHÔNG cần cho `npm run dev`/`npm run fetch` local (chỉ dùng khi
   chạy qua web thật) - **chỉ set trên Vercel**, KHÔNG set trong `.env`/GitHub repo secrets (chiều gọi
   ngược lại: Vercel gọi GitHub, không phải GitHub gọi Vercel).
+  Từ 30/12/2026 phải cấp thêm repo `Loc_Tin_Deepseek`: Watchlist đọc/ghi danh mục chung ở đó (`app/api/watchlist`).
 - `EXPORT_SAVE_DIR` - tuỳ chọn, đổi thư mục lưu bản sao cục bộ của `app/api/report-file` (mặc định
   `data/exports/` trong project) - CHỈ có ý nghĩa khi chạy `npm run dev` local (xem giải thích ở
   `app/api/report-file` phía trên) - VD set `D:\Temporary FS` để file xuất ra nằm thẳng ở đó.
