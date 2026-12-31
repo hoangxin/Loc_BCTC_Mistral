@@ -7,7 +7,8 @@ export const maxDuration = 30;
 
 // Watchlist DUNG CHUNG voi trang danh muc cua Loc_Tin_Deepseek (yeu cau nguoi
 // dung 2026-12-30: them/xoa ma o ben nao thi ben kia cung doi). Chi co MOT ban
-// goc: data/theo-doi.md trong repo Loc_Tin_Deepseek. Ben nay KHONG giu ban
+// goc: data/theo-doi.md o nhanh `danh-muc` cua repo Loc_Tin_Deepseek (nhanh
+// do tat dung trang Vercel; ma nguon va workflow van o master). Ben nay KHONG giu ban
 // rieng nen khong co chuyen 2 ban lech nhau.
 //
 // Noi thang voi GitHub, KHONG qua hx-news: hx-news nam sau Vercel
@@ -15,6 +16,7 @@ export const maxDuration = 30;
 // 2026-12-30). GITHUB_DISPATCH_TOKEN phai duoc cap ca repo Loc_Tin_Deepseek.
 const API = 'https://api.github.com/repos/hoangxin/Loc_Tin_Deepseek';
 const NHANH = 'master';
+const NHANH_DANH_MUC = 'danh-muc';
 const MA = /^[A-Z0-9]{3}$/;
 
 function headers(accept: string) {
@@ -36,7 +38,7 @@ export async function GET() {
   try {
     const { data } = await withTransientRetry(
       () =>
-        axios.get<string>(`${API}/contents/data/theo-doi.md?ref=${NHANH}`, {
+        axios.get<string>(`${API}/contents/data/theo-doi.md?ref=${NHANH_DANH_MUC}`, {
           headers: headers('application/vnd.github.raw+json'),
           responseType: 'text',
           timeout: 10000,
